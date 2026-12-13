@@ -1476,6 +1476,489 @@
     syncSlidersUI();
     updateGeneratedPrompt();
     renderChatMessages();
-  </script>
+ <style>
+  #rory-super-fab {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 9999;
+    background: #18181b;
+    color: #ffffff;
+    border: 1px solid #3f3f46;
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    cursor: pointer;
+  }
+  #rory-super-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(6px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #rory-super-card {
+    width: 100%;
+    max-width: 440px;
+    background: #111115;
+    color: #f4f4f5;
+    border: 1px solid #27272a;
+    border-radius: 18px;
+    padding: 18px;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .rory-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin: 12px 0;
+  }
+  .rory-tab-btn {
+    background: #1e1e24;
+    color: #d4d4d8;
+    border: 1px solid #2e2e38;
+    border-radius: 10px;
+    padding: 7px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .rory-tab-btn.active {
+    background: #ffffff;
+    color: #09090b;
+  }
+  .rory-box {
+    background: #18181f;
+    border: 1px solid #27272e;
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+  .rory-input, .rory-select {
+    width: 100%;
+    background: #09090d;
+    color: #ffffff;
+    border: 1px solid #32323d;
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  .rory-btn {
+    background: #27272f;
+    color: #ffffff;
+    border: 1px solid #3f3f4c;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .rory-btn.primary {
+    background: #ffffff;
+    color: #09090b;
+    border: none;
+  }
+  .xo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .xo-cell {
+    height: 64px;
+    background: #09090d;
+    border: 1px solid #32323d;
+    border-radius: 12px;
+    font-size: 24px;
+    font-weight: 800;
+    color: #ffffff;
+    cursor: pointer;
+  }
+  #rory-lock-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    background: #09090b;
+    color: #ffffff;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+</style>
+
+<button id="rory-super-fab" type="button">⚡ روري أوفلاين</button>
+
+<div id="rory-super-modal">
+  <div id="rory-super-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>⚡ مركز روري بدون نت</strong>
+      <button id="rory-close-modal" class="rory-btn" type="button">إغلاق</button>
+    </div>
+
+    <div class="rory-tabs">
+      <button class="rory-tab-btn active" data-tab="xo" type="button">XO</button>
+      <button class="rory-tab-btn" data-tab="search" type="button">بحث أوفلاين</button>
+      <button class="rory-tab-btn" data-tab="chaos" type="button">مزايا / مود</button>
+      <button class="rory-tab-btn" data-tab="lock" type="button">قفل PIN</button>
+    </div>
+
+    <!-- XO Game -->
+    <div id="tab-xo" class="rory-tab-panel">
+      <div class="rory-box">
+        <label style="font-size:12px;">مستوى الصعوبة:</label>
+        <select id="xo-level" class="rory-select">
+          <option value="easy">سهل</option>
+          <option value="medium">متوسط</option>
+          <option value="hard" selected>صعب / مستحيل</option>
+        </select>
+        <div id="xo-status" style="margin-top:8px;font-size:13px;font-weight:700;">دورك (X)</div>
+        <div class="xo-grid" id="xo-board"></div>
+        <button id="xo-reset" class="rory-btn primary" type="button">إعادة اللعب</button>
+      </div>
+    </div>
+
+    <!-- Offline Search & Notes -->
+    <div id="tab-search" class="rory-tab-panel" style="display:none;">
+      <div class="rory-box">
+        <div style="font-size:12px;font-weight:700;">بحث سريع بدون نت + ملاحظاتك الخاصة</div>
+        <input id="offline-search-input" class="rory-input" placeholder="ابحث في ملاحظاتك أو نصائح سريعة..." />
+        <div id="offline-search-results" style="margin-top:8px;font-size:12px;"></div>
+      </div>
+      <div class="rory-box">
+        <div style="font-size:12px;font-weight:700;">إضافة ملاحظة محلية (تُحفظ على الجهاز)</div>
+        <input id="offline-note-title" class="rory-input" placeholder="العنوان" />
+        <textarea id="offline-note-body" class="rory-input" rows="2" placeholder="اكتب الفكرة أو الخطة..."></textarea>
+        <button id="save-offline-note" class="rory-btn primary" type="button">حفظ الملاحظة</button>
+      </div>
+    </div>
+
+    <!-- Mood & Chaos Mode -->
+    <div id="tab-chaos" class="rory-tab-panel" style="display:none;">
+      <div class="rory-box">
+        <div style="font-size:12px;font-weight:700;">تبديل شخصية روري (محلي)</div>
+        <select id="rory-persona-select" class="rory-select">
+          <option value="direct">مباشر وبدون لف ودوران</option>
+          <option value="stoic">المستشار الهادئ / الصارم</option>
+          <option value="hype">حماسي ويشحنك</option>
+        </select>
+        <div id="persona-preview" style="margin-top:8px;font-size:12px;color:#d4d4d8;"></div>
+      </div>
+      <div class="rory-box">
+        <div style="font-size:12px;font-weight:700;">🎲 وضع التحدي العشوائي</div>
+        <div id="chaos-output" style="margin-top:8px;font-size:12px;line-height:1.6;">اضغط زر التحدي حتى يطلع لك سيناريو أو تمرين تركيز سريع.</div>
+        <button id="chaos-btn" class="rory-btn primary" type="button">أعطني تحدي عشوائي</button>
+      </div>
+    </div>
+
+    <!-- PIN Lock -->
+    <div id="tab-lock" class="rory-tab-panel" style="display:none;">
+      <div class="rory-box">
+        <div style="font-size:12px;font-weight:700;">قفل التطبيق برمز PIN محلي</div>
+        <div style="font-size:11px;color:#a1a1aa;margin-top:4px;">يُخزّن بشكل مشفّر بسيط في متصفحك (localStorage).</div>
+        <input id="pin-setup-input" class="rory-input" type="password" inputmode="numeric" placeholder="اكتب رمز PIN (4 أرقام أو أكثر)" />
+        <button id="save-pin-btn" class="rory-btn primary" type="button">تفعيل / تحديث الرمز</button>
+        <button id="lock-now-btn" class="rory-btn" type="button">🔒 قفل الآن</button>
+        <button id="clear-pin-btn" class="rory-btn" type="button">إزالة الرمز</button>
+        <div id="pin-msg" style="margin-top:8px;font-size:12px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lock Overlay -->
+<div id="rory-lock-screen">
+  <div style="width:100%;max-width:340px;background:#111115;border:1px solid #27272a;border-radius:16px;padding:20px;text-align:center;">
+    <h3 style="margin:0 0 8px;">🔒 روري مقفول</h3>
+    <p style="font-size:12px;color:#a1a1aa;margin:0 0 12px;">أدخل رمز PIN لفتح التطبيق</p>
+    <input id="unlock-pin-input" class="rory-input" type="password" inputmode="numeric" placeholder="رمز PIN" style="text-align:center;" />
+    <button id="unlock-pin-btn" class="rory-btn primary" type="button" style="width:100%;">فتح القفل</button>
+    <div id="unlock-error" style="color:#f87171;font-size:12px;margin-top:8px;"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const fab = document.getElementById('rory-super-fab');
+  const modal = document.getElementById('rory-super-modal');
+  const closeModal = document.getElementById('rory-close-modal');
+  if (!fab || !modal || !closeModal) return;
+
+  fab.addEventListener('click', () => { modal.style.display = 'flex'; });
+  closeModal.addEventListener('click', () => { modal.style.display = 'none'; });
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+
+  // Tabs
+  document.querySelectorAll('.rory-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.rory-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.rory-tab-panel').forEach(p => p.style.display = 'none');
+      document.getElementById('tab-' + tab).style.display = 'block';
+    });
+  });
+
+  // XO Game
+  const boardEl = document.getElementById('xo-board');
+  const statusEl = document.getElementById('xo-status');
+  const levelEl = document.getElementById('xo-level');
+  const resetBtn = document.getElementById('xo-reset');
+  let board = Array(9).fill(null);
+  let gameOver = false;
+
+  const wins = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  function checkWinner(b) {
+    for (const [a,c,d] of wins) {
+      if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+    }
+    return b.every(Boolean) ? 'draw' : null;
+  }
+
+  function minimax(b, isMax) {
+    const res = checkWinner(b);
+    if (res === 'O') return 10;
+    if (res === 'X') return -10;
+    if (res === 'draw') return 0;
+
+    if (isMax) {
+      let best = -Infinity;
+      for (let i = 0; i < 9; i++) {
+        if (!b[i]) {
+          b[i] = 'O';
+          best = Math.max(best, minimax(b, false));
+          b[i] = null;
+        }
+      }
+      return best;
+    } else {
+      let best = Infinity;
+      for (let i = 0; i < 9; i++) {
+        if (!b[i]) {
+          b[i] = 'X';
+          best = Math.min(best, minimax(b, true));
+          b[i] = null;
+        }
+      }
+      return best;
+    }
+  }
+
+  function aiMove() {
+    const empty = board.map((v, i) => v ? null : i).filter(v => v !== null);
+    if (!empty.length) return;
+    const lvl = levelEl.value;
+    let choice = empty[Math.floor(Math.random() * empty.length)];
+
+    if (lvl === 'medium' && Math.random() < 0.65) {
+      let bestScore = -Infinity;
+      for (const i of empty) {
+        board[i] = 'O';
+        const score = minimax(board, false);
+        board[i] = null;
+        if (score > bestScore) { bestScore = score; choice = i; }
+      }
+    } else if (lvl === 'hard') {
+      let bestScore = -Infinity;
+      for (const i of empty) {
+        board[i] = 'O';
+        const score = minimax(board, false);
+        board[i] = null;
+        if (score > bestScore) { bestScore = score; choice = i; }
+      }
+    }
+
+    board[choice] = 'O';
+    renderXO();
+    const res = checkWinner(board);
+    if (res) {
+      gameOver = true;
+      statusEl.textContent = res === 'draw' ? 'تعادل!' : (res === 'O' ? 'روري فاز عليك (O)' : 'أنت فزت (X)!');
+    } else {
+      statusEl.textContent = 'دورك (X)';
+    }
+  }
+
+  function renderXO() {
+    boardEl.innerHTML = '';
+    board.forEach((val, idx) => {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'xo-cell';
+      cell.textContent = val || '';
+      cell.addEventListener('click', () => {
+        if (gameOver || board[idx]) return;
+        board[idx] = 'X';
+        renderXO();
+        const res = checkWinner(board);
+        if (res) {
+          gameOver = true;
+          statusEl.textContent = res === 'draw' ? 'تعادل!' : (res === 'X' ? 'أنت فزت (X)!' : 'روري فاز (O)');
+          return;
+        }
+        statusEl.textContent = 'روري يفكر...';
+        setTimeout(aiMove, 180);
+      });
+      boardEl.appendChild(cell);
+    });
+  }
+
+  resetBtn.addEventListener('click', () => {
+    board = Array(9).fill(null);
+    gameOver = false;
+    statusEl.textContent = 'دورك (X)';
+    renderXO();
+  });
+  renderXO();
+
+  // Offline Notes & Search
+  const NOTES_KEY = 'rory_offline_notes_v1';
+  const defaultNotes = [
+    { title: 'قاعدة الـ 25 دقيقة', body: 'اشتغل 25 دقيقة تركيز صافي بدون فتح تطبيقات جانبية ثم خذ استراحة 5 دقائق.' },
+    { title: 'فكرة سريعة', body: 'الاستمرارية اليومية الصغيرة تهزم الحماس المفاجئ اللي يطفي بسرعة.' }
+  ];
+
+  function getNotes() {
+    try {
+      const raw = localStorage.getItem(NOTES_KEY);
+      if (!raw) return defaultNotes;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) && parsed.length ? parsed : defaultNotes;
+    } catch (_) {
+      return defaultNotes;
+    }
+  }
+
+  function setNotes(list) {
+    localStorage.setItem(NOTES_KEY, JSON.stringify(list));
+  }
+
+  const searchInput = document.getElementById('offline-search-input');
+  const searchResults = document.getElementById('offline-search-results');
+
+  function renderSearch(q = '') {
+    const query = q.trim().toLowerCase();
+    const items = getNotes().filter(n =>
+      !query || n.title.toLowerCase().includes(query) || n.body.toLowerCase().includes(query)
+    );
+    searchResults.innerHTML = items.map(n =>
+      `<div style="padding:8px;border-bottom:1px solid #27272e;"><strong>${n.title}</strong><br><span style="color:#a1a1aa;">${n.body}</span></div>`
+    ).join('') || '<div style="color:#a1a1aa;">ماكو نتائج مطابقة.</div>';
+  }
+
+  searchInput.addEventListener('input', (e) => renderSearch(e.target.value));
+  document.getElementById('save-offline-note').addEventListener('click', () => {
+    const title = document.getElementById('offline-note-title').value.trim();
+    const body = document.getElementById('offline-note-body').value.trim();
+    if (!title || !body) return;
+    const updated = [{ title, body }, ...getNotes()];
+    setNotes(updated);
+    document.getElementById('offline-note-title').value = '';
+    document.getElementById('offline-note-body').value = '';
+    renderSearch(searchInput.value);
+  });
+  renderSearch();
+
+  // Persona & Chaos Mode
+  const personaSelect = document.getElementById('rory-persona-select');
+  const personaPreview = document.getElementById('persona-preview');
+  const personaMap = {
+    direct: 'الوضع المباشر: ردود مختصرة، عملية، وبدون مقدمات طويلة.',
+    stoic: 'المستشار الهادئ: تحليل منطقي بارد، تركيز على السيطرة والانضباط.',
+    hype: 'الوضع الحماسي: دفعة طاقة عالية وتحدي مستمر لإنجاز المهمة.'
+  };
+  function updatePersona() {
+    localStorage.setItem('rory_persona_v1', personaSelect.value);
+    personaPreview.textContent = personaMap[personaSelect.value] || '';
+  }
+  personaSelect.value = localStorage.getItem('rory_persona_v1') || 'direct';
+  personaSelect.addEventListener('change', updatePersona);
+  updatePersona();
+
+  const challenges = [
+    'تحدي 10 دقائق: صفّي أهم شغلة عندك اليوم وابدأ بيها فوراً بدون تأجيل.',
+    'سيناريو عشوائي: انقطع الاتصال بكل شيء وعندك دفتر وقلم فقط؛ شنو أول خطوة تسويها لترتيب خطتك؟',
+    'تحدي ذهني: اكتب 3 أفكار غريبة لمشروع أو لعبة خلال دقيقتين بدون حكم على جودتها.'
+  ];
+  document.getElementById('chaos-btn').addEventListener('click', () => {
+    const pick = challenges[Math.floor(Math.random() * challenges.length)];
+    document.getElementById('chaos-output').textContent = pick;
+  });
+
+  // PIN Lock (local obfuscated storage)
+  const PIN_KEY = 'rory_pin_enc_v1';
+  const LOCK_STATE_KEY = 'rory_is_locked_v1';
+  const lockScreen = document.getElementById('rory-lock-screen');
+  const pinMsg = document.getElementById('pin-msg');
+
+  function encodePin(pin) {
+    return btoa(unescape(encodeURIComponent('rory::' + pin)));
+  }
+
+  function checkLockState() {
+    const hasPin = !!localStorage.getItem(PIN_KEY);
+    const locked = localStorage.getItem(LOCK_STATE_KEY) === '1';
+    lockScreen.style.display = (hasPin && locked) ? 'flex' : 'none';
+  }
+
+  document.getElementById('save-pin-btn').addEventListener('click', () => {
+    const val = document.getElementById('pin-setup-input').value.trim();
+    if (val.length < 4) {
+      pinMsg.textContent = 'اكتب 4 أرقام أو أكثر.';
+      return;
+    }
+    localStorage.setItem(PIN_KEY, encodePin(val));
+    localStorage.setItem(LOCK_STATE_KEY, '0');
+    document.getElementById('pin-setup-input').value = '';
+    pinMsg.textContent = 'تم حفظ رمز PIN بنجاح.';
+  });
+
+  document.getElementById('lock-now-btn').addEventListener('click', () => {
+    if (!localStorage.getItem(PIN_KEY)) {
+      pinMsg.textContent = 'فعّل رمز PIN أولاً.';
+      return;
+    }
+    localStorage.setItem(LOCK_STATE_KEY, '1');
+    modal.style.display = 'none';
+    checkLockState();
+  });
+
+  document.getElementById('clear-pin-btn').addEventListener('click', () => {
+    localStorage.removeItem(PIN_KEY);
+    localStorage.removeItem(LOCK_STATE_KEY);
+    pinMsg.textContent = 'تمت إزالة رمز PIN.';
+  });
+
+  document.getElementById('unlock-pin-btn').addEventListener('click', () => {
+    const entered = document.getElementById('unlock-pin-input').value.trim();
+    const saved = localStorage.getItem(PIN_KEY);
+    if (saved && encodePin(entered) === saved) {
+      localStorage.setItem(LOCK_STATE_KEY, '0');
+      document.getElementById('unlock-pin-input').value = '';
+      document.getElementById('unlock-error').textContent = '';
+      checkLockState();
+    } else {
+      document.getElementById('unlock-error').textContent = 'الرمز غلط، حاول مرة ثانية.';
+    }
+  });
+
+  checkLockState();
+})();
+</script>
+ </script>
 </body>
 </html>
