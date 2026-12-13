@@ -1,6 +1,6 @@
 {
   "background_color": "#000000",
-  "dir": "ltr",
+  "dir": "rtl",
   "display": "standalone",
   "name": "Rory - Clive",
   "orientation": "any",
@@ -8,5 +8,12 @@
   "short_name": "Rory",
   "start_url": "/rory-app/",
   "theme_color": "#000000",
-  "description": "Clive AI assistant app for chat, images, and smart tools"
+  "description": "Clive AI assistant app for chat, images, and smart tools",
+  "icons": [
+    {
+      "src": "launchericon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
