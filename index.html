@@ -1987,76 +1987,56 @@
     font-size: 16px;
     line-height: 1.65;
   }
-
-  /* توسيع حاويات الدردشة والرسائل حتى ما تنحصر على الموبايل */
-  main,
-  [class*="chat"],
-  [id*="chat"],
-  [class*="messages"],
-  [id*="messages"],
-  [class*="conversation"],
-  [id*="conversation"] {
-    max-width: 100% !important;
-    width: 100% !important;
+  <!-- Rory Fast Response & Crisp Typography (Step 2) -->
+<style id="roryFastAndCrispStyle">
+  /* خط حاد وواضح بدون نعومة زائدة */
+  body,
+  button,
+  input,
+  textarea,
+  select,
+  p,
+  span,
+  div {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
+    -webkit-font-smoothing: subpixel-antialiased;
+    -moz-osx-font-smoothing: auto;
+    text-rendering: optimizeSpeed;
   }
 
-  /* فقاعات الرسائل / نصوص الدردشة بخط أوضح ومساحة أوسع */
-  [class*="message"] p,
-  [class*="bubble"] p,
-  [class*="msg"] p,
-  [class*="chat"] p,
+  /* وضوح وحجم خط رسائلك ورسائل روري */
   [class*="message"],
-  [class*="bubble"] {
-    font-size: 16.5px !important;
-    line-height: 1.72 !important;
-    max-width: 100% !important;
-    word-wrap: break-word;
-    overflow-wrap: anywhere;
+  [class*="bubble"],
+  [class*="msg"],
+  [class*="chat"] p,
+  [class*="message"] p,
+  [class*="bubble"] p {
+    font-size: 17px !important;
+    font-weight: 500 !important;
+    line-height: 1.65 !important;
+    color: #f4f4f5 !important;
   }
 
-  /* مربع الكتابة يكون واسع ومريح للرسائل الطويلة */
   textarea,
   input[type="text"],
   [contenteditable="true"] {
-    font-size: 16px !important;
-    line-height: 1.6 !important;
-  }
-
-  textarea {
-    min-height: 54px;
-    max-height: 180px;
-  }
-
-  /* تخفيف التكدس والحواف الضيقة على الموبايل */
-  @media (max-width: 640px) {
-    body {
-      padding-left: 0 !important;
-      padding-right: 0 !important;
-    }
+    font-size: 16.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.55 !important;
+    color: #ffffff !important;
   }
 </style>
 
 <script>
 (() => {
-  function tuneTextareaAutoGrow() {
-    document.querySelectorAll('textarea').forEach((ta) => {
-      if (ta.dataset.roryAutoGrowBound) return;
-      ta.dataset.roryAutoGrowBound = '1';
-      const resize = () => {
-        ta.style.height = 'auto';
-        ta.style.height = Math.min(ta.scrollHeight, 180) + 'px';
-      };
-      ta.addEventListener('input', resize);
-      setTimeout(resize, 100);
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', tuneTextareaAutoGrow);
-  } else {
-    tuneTextareaAutoGrow();
-  }
-  window.addEventListener('load', tuneTextareaAutoGrow);
+  // تسريع أي مؤقتات تأخير قصيرة (مثل تأخير الكتابة أو ظهور الرد)
+  const origSetTimeout = window.setTimeout.bind(window);
+  window.setTimeout = function(fn, delay, ...args) {
+    const fastDelay = typeof delay === 'number' && delay > 250 && delay <= 6000
+      ? Math.min(120, Math.floor(delay * 0.05))
+      : delay;
+    return origSetTimeout(fn, fastDelay, ...args);
+  };
 })();
 </script>
 </body>
