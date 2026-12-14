@@ -1961,17 +1961,34 @@
   window.addEventListener('load', initRoryExtras);
 })();
 </script>
-    <!-- Rory Buddy Doll + Wardrobe -->
+  <!-- Rory Buddy Soft Animated Doll -->
+  <style>
+    @keyframes roryBreathe {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-1.5px) scaleY(1.015); }
+    }
+    @keyframes roryBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+    @keyframes roryWave {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-6deg); }
+    }
+    .rory-breathe { animation: roryBreathe 3s ease-in-out infinite; transform-origin: center bottom; }
+    .rory-blink { animation: roryBlink 4.2s infinite; transform-box: fill-box; transform-origin: center; }
+    .rory-wave { animation: roryWave 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: top center; }
+  </style>
+
   <div id="roryBuddy" class="fixed bottom-24 left-4 z-40 select-none touch-none">
-    <div id="roryBuddyPanel" class="hidden mb-2 w-60 rounded-3xl bg-zinc-900/95 backdrop-blur-xl border border-white/15 p-3 text-xs text-zinc-100 shadow-2xl space-y-2.5">
+    <div id="roryBuddyPanel" class="hidden mb-2 w-64 rounded-3xl bg-zinc-900/95 backdrop-blur-xl border border-white/15 p-3.5 text-xs text-zinc-100 shadow-2xl space-y-2.5">
       <div class="flex items-center justify-between border-b border-white/10 pb-2">
         <span class="font-extrabold text-indigo-300">خزانة روري</span>
         <button id="roryBuddyClose" type="button" class="text-zinc-400 hover:text-white text-xs px-1.5">✕</button>
       </div>
 
-      <p id="roryBuddyMsg" class="text-[11px] text-zinc-300 leading-relaxed">اسحبني لأي مكان، وبدّل شخصيتي ولبسي من جوه.</p>
+      <p id="roryBuddyMsg" class="text-[11px] text-zinc-300 leading-relaxed">أتحرك وأتنفس وياك! اسحبني أو بدّل شكلي ولبسي من جوه.</p>
 
-      <!-- Gender / Character Mode -->
       <div class="space-y-1">
         <span class="text-[10px] font-bold text-zinc-400">الشخصية:</span>
         <div class="grid grid-cols-2 gap-1.5">
@@ -1980,7 +1997,6 @@
         </div>
       </div>
 
-      <!-- Outfits -->
       <div class="space-y-1">
         <span class="text-[10px] font-bold text-zinc-400">الملابس:</span>
         <div class="grid grid-cols-2 gap-1.5">
@@ -1992,83 +2008,81 @@
       </div>
     </div>
 
-    <button id="roryBuddyBtn" type="button" aria-label="Rory Buddy Doll" class="w-16 h-20 rounded-2xl bg-zinc-900/80 hover:bg-zinc-900 backdrop-blur-xl border border-white/15 shadow-2xl flex items-center justify-center transition active:scale-95">
-      <svg id="roryDollSvg" viewBox="0 0 80 100" class="w-14 h-18 overflow-visible">
-        <!-- Back Hair (Female) -->
-        <g id="dollHairBack" class="hidden">
-          <path d="M24 22 C20 38, 22 52, 26 56 L54 56 C58 52, 60 38, 56 22 Z" fill="#1e1b4b" />
-        </g>
+    <button id="roryBuddyBtn" type="button" aria-label="Rory Buddy Doll" class="w-16 h-20 rounded-3xl bg-zinc-900/80 hover:bg-zinc-900 backdrop-blur-xl border border-white/15 shadow-2xl flex items-center justify-center transition active:scale-95">
+      <svg viewBox="0 0 90 110" class="w-14 h-18 overflow-visible rory-breathe">
+        <ellipse cx="45" cy="99" rx="18" ry="4" fill="rgba(0,0,0,0.35)" />
 
-        <!-- Legs -->
-        <g id="dollLegs">
-          <rect x="30" y="64" width="7" height="22" rx="3.5" fill="#e4e4e7" />
-          <rect x="43" y="64" width="7" height="22" rx="3.5" fill="#e4e4e7" />
-          <!-- Shoes -->
-          <rect x="28" y="83" width="10" height="5" rx="2.5" fill="#312e81" />
-          <rect x="42" y="83" width="10" height="5" rx="2.5" fill="#312e81" />
-        </g>
+        <!-- Female Long Back Hair -->
+        <path id="dollHairBack" d="M27 26 C21 44, 23 64, 29 70 L61 70 C67 64, 69 44, 63 26 Z" fill="#31102f" class="hidden" />
 
-        <!-- Base Torso -->
-        <rect id="dollTorso" x="28" y="42" width="24" height="24" rx="8" fill="#f4f4f5" />
+        <!-- Smooth Legs -->
+        <path d="M36 68 Q35 82 35 92" stroke="#f5d0b5" stroke-width="6.5" stroke-linecap="round" fill="none" />
+        <path d="M54 68 Q55 82 55 92" stroke="#f5d0b5" stroke-width="6.5" stroke-linecap="round" fill="none" />
+        <ellipse cx="34" cy="94" rx="6" ry="3.2" fill="#312e81" />
+        <ellipse cx="56" cy="94" rx="6" ry="3.2" fill="#312e81" />
 
-        <!-- Arms -->
-        <rect x="19" y="44" width="6" height="19" rx="3" fill="#e4e4e7" />
-        <rect x="55" y="44" width="6" height="19" rx="3" fill="#e4e4e7" />
+        <!-- Smooth Torso -->
+        <path d="M34 45 Q45 42 56 45 L54 70 Q45 73 36 70 Z" fill="#f5d0b5" />
 
-        <!-- Outfits Layer -->
-        <!-- Hoodie -->
+        <!-- Smooth Arms -->
+        <path d="M33 48 Q22 57 24 70" stroke="#f5d0b5" stroke-width="5.8" stroke-linecap="round" fill="none" />
+        <path id="dollRightArm" d="M57 48 Q68 57 66 70" stroke="#f5d0b5" stroke-width="5.8" stroke-linecap="round" fill="none" class="rory-wave" />
+
+        <!-- Outfit: Hoodie -->
         <g id="outfit-hoodie">
-          <rect x="27" y="42" width="26" height="23" rx="7" fill="#6366f1" />
-          <rect x="19" y="44" width="6" height="17" rx="3" fill="#4f46e5" />
-          <rect x="55" y="44" width="6" height="17" rx="3" fill="#4f46e5" />
-          <path d="M32 42 Q40 48 48 42" fill="none" stroke="#c7d2fe" stroke-width="2" stroke-linecap="round" />
+          <path d="M32 45 Q45 41 58 45 L56 69 Q45 72 34 69 Z" fill="#6366f1" />
+          <path d="M32 46 Q23 55 25 66" stroke="#4f46e5" stroke-width="6.2" stroke-linecap="round" fill="none" />
+          <path d="M58 46 Q67 55 65 66" stroke="#4f46e5" stroke-width="6.2" stroke-linecap="round" fill="none" />
+          <path d="M37 45 Q45 51 53 45" stroke="#c7d2fe" stroke-width="2" fill="none" stroke-linecap="round" />
         </g>
 
-        <!-- Tee -->
+        <!-- Outfit: Tee -->
         <g id="outfit-tee" class="hidden">
-          <rect x="27" y="42" width="26" height="19" rx="6" fill="#10b981" />
-          <rect x="19" y="44" width="6" height="10" rx="3" fill="#059669" />
-          <rect x="55" y="44" width="6" height="10" rx="3" fill="#059669" />
+          <path d="M33 45 Q45 42 57 45 L55 64 Q45 66 35 64 Z" fill="#10b981" />
+          <path d="M33 46 L26 54" stroke="#059669" stroke-width="6" stroke-linecap="round" />
+          <path d="M57 46 L64 54" stroke="#059669" stroke-width="6" stroke-linecap="round" />
         </g>
 
-        <!-- Suit -->
+        <!-- Outfit: Suit -->
         <g id="outfit-suit" class="hidden">
-          <rect x="27" y="42" width="26" height="24" rx="6" fill="#18181b" stroke="#52525b" stroke-width="1" />
-          <polygon points="40,43 36,52 40,62 44,52" fill="#f4f4f5" />
-          <polygon points="40,46 38,52 40,60 42,52" fill="#e11d48" />
+          <path d="M33 45 Q45 42 57 45 L55 70 Q45 72 35 70 Z" fill="#18181b" stroke="#52525b" stroke-width="1" />
+          <polygon points="45,45 40,56 45,68 50,56" fill="#fafafa" />
+          <polygon points="45,49 43,56 45,66 47,56" fill="#e11d48" />
         </g>
 
-        <!-- Dress (fitted over body & skirt) -->
+        <!-- Outfit: Dress -->
         <g id="outfit-dress" class="hidden">
-          <rect x="28" y="42" width="24" height="16" rx="6" fill="#ec4899" />
-          <path d="M27 56 L53 56 L59 76 L21 76 Z" fill="#f472b6" />
-          <path d="M24 66 Q40 70 56 66" fill="none" stroke="#fbcfe8" stroke-width="1.8" stroke-linecap="round" />
+          <path d="M35 45 Q45 43 55 45 L53 60 L37 60 Z" fill="#ec4899" />
+          <path d="M37 59 L53 59 L64 84 Q45 88 26 84 Z" fill="#f472b6" />
+          <path d="M31 74 Q45 78 59 74" stroke="#fbcfe8" stroke-width="1.8" fill="none" stroke-linecap="round" />
         </g>
 
-        <!-- Head -->
-        <circle cx="40" cy="25" r="14" fill="#fde68a" />
+        <!-- Soft Rounded Head -->
+        <ellipse cx="45" cy="27" rx="16.5" ry="15" fill="#f5d0b5" />
 
-        <!-- Hair / Bow by Gender -->
-        <g id="dollHairFront">
-          <path d="M26 23 C27 12, 53 12, 54 23 C49 18, 31 18, 26 23 Z" fill="#27272a" />
-        </g>
+        <!-- Hair Front -->
+        <path id="dollHairFront" d="M28.5 25 C30 11, 60 11, 61.5 25 C55 19, 35 19, 28.5 25 Z" fill="#27272a" />
+
+        <!-- Cute Bow for Female -->
         <g id="dollBow" class="hidden">
-          <polygon points="52,14 58,11 57,17" fill="#f43f5e" />
-          <polygon points="52,14 46,11 47,17" fill="#f43f5e" />
-          <circle cx="52" cy="14" r="2" fill="#fda4af" />
+          <path d="M58 14 L65 10 L63 17 Z" fill="#fb7185" />
+          <path d="M58 14 L51 10 L53 17 Z" fill="#fb7185" />
+          <circle cx="58" cy="14" r="2.2" fill="#ffe4e6" />
         </g>
 
-        <!-- Cute Face -->
-        <circle cx="35" cy="26" r="1.8" fill="#18181b" />
-        <circle cx="45" cy="26" r="1.8" fill="#18181b" />
-        <path d="M37 31 Q40 34 43 31" fill="none" stroke="#18181b" stroke-width="1.6" stroke-linecap="round" />
+        <!-- Eyes & Smile -->
+        <g class="rory-blink">
+          <circle cx="39.5" cy="28" r="2.1" fill="#18181b" />
+          <circle cx="50.5" cy="28" r="2.1" fill="#18181b" />
+        </g>
+        <path d="M41.5 33.5 Q45 37 48.5 33.5" stroke="#18181b" stroke-width="1.8" fill="none" stroke-linecap="round" />
       </svg>
     </button>
   </div>
 
   <script>
     (() => {
-      const STORAGE_KEY = 'rory_buddy_doll_state_v1';
+      const STORAGE_KEY = 'rory_buddy_soft_doll_v1';
       const buddy = document.getElementById('roryBuddy');
       const btn = document.getElementById('roryBuddyBtn');
       const panel = document.getElementById('roryBuddyPanel');
@@ -2095,11 +2109,11 @@
         if (saved && saved.gender && saved.outfit) state = saved;
       } catch (_) {}
 
-      function applyDollState() {
+      function applyState() {
         const isFemale = state.gender === 'female';
         hairBack.classList.toggle('hidden', !isFemale);
         bowEl.classList.toggle('hidden', !isFemale);
-        hairFront.querySelector('path').setAttribute('fill', isFemale ? '#451a03' : '#27272a');
+        hairFront.setAttribute('fill', isFemale ? '#4a1942' : '#27272a');
 
         Object.keys(outfits).forEach((k) => {
           outfits[k].classList.toggle('hidden', k !== state.outfit);
@@ -2125,16 +2139,16 @@
       genderBtns.forEach((b) => {
         b.addEventListener('click', () => {
           state.gender = b.dataset.buddyGender;
-          applyDollState();
-          msgEl.textContent = state.gender === 'female' ? 'تم التبديل لشخصية أنثى، الفستان مرتب عليها!' : 'تم التبديل لشخصية ذكر.';
+          applyState();
+          msgEl.textContent = state.gender === 'female' ? 'شخصية بنوتة مرتبة والفستان يقعد عليها عدل.' : 'شخصية ولد مرتبة وجاهزة.';
         });
       });
 
       outfitBtns.forEach((b) => {
         b.addEventListener('click', () => {
           state.outfit = b.dataset.buddyOutfit;
-          applyDollState();
-          msgEl.textContent = 'تم تغيير اللبس بنجاح.';
+          applyState();
+          msgEl.textContent = 'تم تبديل اللبس بسلاسة.';
         });
       });
 
@@ -2174,7 +2188,7 @@
         if (!moved) panel.classList.toggle('hidden');
       });
 
-      applyDollState();
+      applyState();
     })();
   </script>
 </body>
