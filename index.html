@@ -1959,5 +1959,125 @@
   checkLockState();
 })();
 </script>
+<div id="rory-extras-box" style="margin: 16px 0; padding: 14px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);">
+  <h3 style="margin-bottom: 10px; font-weight: 700;">🎮 لعبة XO وملاحظات سريعة</h3>
+
+  <div id="xo-board" style="display: grid; grid-template-columns: repeat(3, 64px); gap: 8px; justify-content: center; margin-bottom: 10px;"></div>
+  <div style="text-align: center; margin-bottom: 14px;">
+    <p id="xo-status" style="margin-bottom: 8px; font-size: 14px;">دور اللاعب: X</p>
+    <button type="button" id="xo-reset-btn" style="padding: 6px 14px; border-radius: 8px; background: #2563eb; color: #fff; cursor: pointer;">إعادة اللعبة</button>
+  </div>
+
+  <div style="display: flex; gap: 8px;">
+    <input type="text" id="rory-note-input" placeholder="اكتب ملاحظة أوفلاين..." style="flex: 1; padding: 8px 10px; border-radius: 8px; color: #000;" />
+    <button type="button" id="rory-note-add" style="padding: 8px 12px; border-radius: 8px; background: #16a34a; color: #fff; cursor: pointer;">حفظ</button>
+  </div>
+  <ul id="rory-note-list" style="margin-top: 10px; font-size: 14px;"></ul>
+</div>
+
+<script>
+(function () {
+  const boardEl = document.getElementById('xo-board');
+  const statusEl = document.getElementById('xo-status');
+  const resetBtn = document.getElementById('xo-reset-btn');
+  const noteInput = document.getElementById('rory-note-input');
+  const noteAddBtn = document.getElementById('rory-note-add');
+  const noteListEl = document.getElementById('rory-note-list');
+
+  if (!boardEl || !statusEl || !resetBtn) return;
+
+  let cells = Array(9).fill(null);
+  let turn = 'X';
+  let gameOver = false;
+
+  const wins = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+    [0, 4, 8], [2, 4, 6]
+  ];
+
+  function checkWinner() {
+    for (const [a, b, c] of wins) {
+      if (cells[a] && cells[a] === cells[b] && cells[a] === cells[c]) {
+        return cells[a];
+      }
+    }
+    return cells.every(Boolean) ? 'DRAW' : null;
+  }
+
+  function renderBoard() {
+    boardEl.innerHTML = '';
+    cells.forEach((val, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = val || '';
+      btn.style.cssText = 'height:64px;font-size:22px;font-weight:700;border-radius:10px;background:rgba(255,255,255,0.08);color:#fff;cursor:pointer;';
+      btn.addEventListener('click', () => {
+        if (gameOver || cells[idx]) return;
+        cells[idx] = turn;
+        const result = checkWinner();
+        if (result === 'X' || result === 'O') {
+          statusEl.textContent = `الفائز: ${result} 🎉`;
+          gameOver = true;
+        } else if (result === 'DRAW') {
+          statusEl.textContent = 'تعادل!';
+          gameOver = true;
+        } else {
+          turn = turn === 'X' ? 'O' : 'X';
+          statusEl.textContent = `دور اللاعب: ${turn}`;
+        }
+        renderBoard();
+      });
+      boardEl.appendChild(btn);
+    });
+  }
+
+  resetBtn.addEventListener('click', () => {
+    cells = Array(9).fill(null);
+    turn = 'X';
+    gameOver = false;
+    statusEl.textContent = 'دور اللاعب: X';
+    renderBoard();
+  });
+
+  renderBoard();
+
+  const NOTES_KEY = 'rory_offline_notes_v1';
+  function loadNotes() {
+    if (!noteListEl) return;
+    let notes = [];
+    try {
+      notes = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]');
+    } catch (_) {
+      notes = [];
+    }
+    noteListEl.innerHTML = '';
+    notes.forEach((n) => {
+      const li = document.createElement('li');
+      li.textContent = `• ${n}`;
+      noteListEl.appendChild(li);
+    });
+  }
+
+  if (noteAddBtn && noteInput) {
+    noteAddBtn.addEventListener('click', () => {
+      const text = noteInput.value.trim();
+      if (!text) return;
+      let notes = [];
+      try {
+        notes = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]');
+      } catch (_) {
+        notes = [];
+      }
+      notes.unshift(text);
+      localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+      noteInput.value = '';
+      loadNotes();
+    });
+  }
+
+  loadNotes();
+})();
+</script>
 </body>
 </html>
