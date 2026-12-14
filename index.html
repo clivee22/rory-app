@@ -1981,5 +1981,83 @@
   setTimeout(mountBuddy, 500);
 })();
 </script>
+  <!-- Rory Chat Layout & Typography Polish (Step 1) -->
+<style id="roryChatStep1Style">
+  body, button, input, textarea, select {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  /* توسيع حاويات الدردشة والرسائل حتى ما تنحصر على الموبايل */
+  main,
+  [class*="chat"],
+  [id*="chat"],
+  [class*="messages"],
+  [id*="messages"],
+  [class*="conversation"],
+  [id*="conversation"] {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  /* فقاعات الرسائل / نصوص الدردشة بخط أوضح ومساحة أوسع */
+  [class*="message"] p,
+  [class*="bubble"] p,
+  [class*="msg"] p,
+  [class*="chat"] p,
+  [class*="message"],
+  [class*="bubble"] {
+    font-size: 16.5px !important;
+    line-height: 1.72 !important;
+    max-width: 100% !important;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  /* مربع الكتابة يكون واسع ومريح للرسائل الطويلة */
+  textarea,
+  input[type="text"],
+  [contenteditable="true"] {
+    font-size: 16px !important;
+    line-height: 1.6 !important;
+  }
+
+  textarea {
+    min-height: 54px;
+    max-height: 180px;
+  }
+
+  /* تخفيف التكدس والحواف الضيقة على الموبايل */
+  @media (max-width: 640px) {
+    body {
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+  }
+</style>
+
+<script>
+(() => {
+  function tuneTextareaAutoGrow() {
+    document.querySelectorAll('textarea').forEach((ta) => {
+      if (ta.dataset.roryAutoGrowBound) return;
+      ta.dataset.roryAutoGrowBound = '1';
+      const resize = () => {
+        ta.style.height = 'auto';
+        ta.style.height = Math.min(ta.scrollHeight, 180) + 'px';
+      };
+      ta.addEventListener('input', resize);
+      setTimeout(resize, 100);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', tuneTextareaAutoGrow);
+  } else {
+    tuneTextareaAutoGrow();
+  }
+  window.addEventListener('load', tuneTextareaAutoGrow);
+})();
+</script>
 </body>
 </html>
