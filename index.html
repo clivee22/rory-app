@@ -97,48 +97,39 @@
       <span id="toastMsg">تم التنفيذ بنجاح</span>
     </div>
   </div>
-
+  <!-- Splash Screen -->
+  <div id="rorySplash" class="fixed inset-0 z-50 bg-zinc-950/95 backdrop-blur-xl flex flex-col items-center justify-center transition-opacity duration-500">
+    <div class="w-16 h-16 rounded-3xl bg-indigo-600/20 border border-indigo-400/30 flex items-center justify-center shadow-xl shadow-indigo-950/50 mb-3 animate-pulse">
+      <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+      </svg>
+    </div>
+    <p class="text-xl font-extrabold tracking-tight text-white">روري</p>
+    <p class="text-xs text-zinc-400 mt-1">جاهز للانطلاق</p>
+  </div>
+  <script>
+    window.addEventListener('load', () => {
+      const splash = document.getElementById('rorySplash');
+      if (!splash) return;
+      setTimeout(() => {
+        splash.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => splash.remove(), 500);
+      }, 900);
+    });
+  </script>
   <!-- Native-Style App Top Header -->
-  <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-lg border-b border-zinc-800/80 px-4 py-3">
+      <header class="sticky top-0 z-30 bg-zinc-950/75 backdrop-blur-xl border-b border-white/10 px-4 py-3">
     <div class="max-w-lg mx-auto flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-600 to-indigo-800 flex items-center justify-center shadow-lg shadow-indigo-600/25 border border-indigo-400/30">
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-600/20 border border-indigo-400/30 flex items-center justify-center shadow-lg shadow-indigo-950/40">
+          <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 id="headerAppTitle" class="text-base font-extrabold tracking-tight text-white">روري • RORY</h1>
-            <span id="headerUserBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">يوسف / كلايف</span>
-          </div>
-          <div class="flex items-center gap-1.5 mt-0.5">
-            <span id="headerConnDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <p id="headerConnText" class="text-[11px] text-zinc-400">وضع محلي جاهز • ربط API اختياري</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <button id="installGuideBtn" type="button" class="px-3 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-200 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
-          <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          <span>تثبيت</span>
-        </button>
-        <button id="apiSettingsBtn" type="button" class="p-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 relative transition active:scale-95" title="إعدادات API">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-          </svg>
-          <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-zinc-600 absolute top-2 right-2"></span>
-        </button>
+        <h1 class="text-lg font-extrabold tracking-tight text-white">روري</h1>
       </div>
     </div>
   </header>
-
-  <!-- Main Content Container -->
-  <main class="max-w-lg mx-auto px-4 pt-4">
-
     <!-- ========================================================= -->
     <!-- TAB 1: CHAT / ASSISTANT ("روري")                         -->
     <!-- ========================================================= -->
