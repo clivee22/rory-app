@@ -1961,235 +1961,249 @@
   window.addEventListener('load', initRoryExtras);
 })();
 </script>
-  <!-- Rory Buddy Soft Animated Doll -->
-  <style>
-    @keyframes roryBreathe {
-      0%, 100% { transform: translateY(0px) scaleY(1); }
-      50% { transform: translateY(-1.5px) scaleY(1.015); }
-    }
-    @keyframes roryBlink {
-      0%, 92%, 100% { transform: scaleY(1); }
-      96% { transform: scaleY(0.1); }
-    }
-    @keyframes roryWave {
-      0%, 100% { transform: rotate(0deg); }
-      50% { transform: rotate(-6deg); }
-    }
-    .rory-breathe { animation: roryBreathe 3s ease-in-out infinite; transform-origin: center bottom; }
-    .rory-blink { animation: roryBlink 4.2s infinite; transform-box: fill-box; transform-origin: center; }
-    .rory-wave { animation: roryWave 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: top center; }
-  </style>
+  <!-- Rory Buddy Smooth Live Doll -->
+<style>
+  @keyframes smoothFloat {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-3px) scale(1.02); }
+  }
+  @keyframes smoothBlink {
+    0%, 88%, 100% { transform: scaleY(1); }
+    92%, 96% { transform: scaleY(0.08); }
+  }
+  @keyframes smoothTilt {
+    0%, 100% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg); }
+  }
+  .doll-live-float {
+    animation: smoothFloat 2.4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+  .doll-live-blink {
+    animation: smoothBlink 3.4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .doll-live-tilt {
+    animation: smoothTilt 3.2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+</style>
 
-  <div id="roryBuddy" class="fixed bottom-24 left-4 z-40 select-none touch-none">
-    <div id="roryBuddyPanel" class="hidden mb-2 w-64 rounded-3xl bg-zinc-900/95 backdrop-blur-xl border border-white/15 p-3.5 text-xs text-zinc-100 shadow-2xl space-y-2.5">
-      <div class="flex items-center justify-between border-b border-white/10 pb-2">
-        <span class="font-extrabold text-indigo-300">خزانة روري</span>
-        <button id="roryBuddyClose" type="button" class="text-zinc-400 hover:text-white text-xs px-1.5">✕</button>
-      </div>
+<div id="roryBuddy" style="position:fixed;bottom:92px;left:16px;z-index:60;user-select:none;touch-action:none;">
+  <div id="roryBuddyPanel" class="hidden mb-2 w-64 rounded-3xl bg-zinc-900/95 backdrop-blur-xl border border-white/15 p-3.5 text-xs text-zinc-100 shadow-2xl space-y-2.5">
+    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+      <span class="font-extrabold text-indigo-300">خزانة روري</span>
+      <button id="roryBuddyClose" type="button" class="text-zinc-400 hover:text-white text-xs px-1.5">✕</button>
+    </div>
 
-      <p id="roryBuddyMsg" class="text-[11px] text-zinc-300 leading-relaxed">أتحرك وأتنفس وياك! اسحبني أو بدّل شكلي ولبسي من جوه.</p>
+    <p id="roryBuddyMsg" class="text-[11px] text-zinc-300 leading-relaxed">أتحرك وأتنفس وياك! اسحبني أو بدّل شكلي ولبسي.</p>
 
-      <div class="space-y-1">
-        <span class="text-[10px] font-bold text-zinc-400">الشخصية:</span>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" data-buddy-gender="male" class="buddy-gender-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px]">ذكر</button>
-          <button type="button" data-buddy-gender="female" class="buddy-gender-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]">أنثى</button>
-        </div>
-      </div>
-
-      <div class="space-y-1">
-        <span class="text-[10px] font-bold text-zinc-400">الملابس:</span>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" data-buddy-outfit="hoodie" class="buddy-outfit-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px]">هودي</button>
-          <button type="button" data-buddy-outfit="tee" class="buddy-outfit-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]">تيشيرت</button>
-          <button type="button" data-buddy-outfit="suit" class="buddy-outfit-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]">رسمي</button>
-          <button type="button" data-buddy-outfit="dress" class="buddy-outfit-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]">فستان</button>
-        </div>
+    <div class="space-y-1">
+      <span class="text-[10px] font-bold text-zinc-400">الشخصية:</span>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button type="button" data-buddy-gender="male" class="buddy-gender-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px]">ذكر</button>
+        <button type="button" data-buddy-gender="female" class="buddy-gender-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]">أنثى</button>
       </div>
     </div>
 
-    <button id="roryBuddyBtn" type="button" aria-label="Rory Buddy Doll" class="w-16 h-20 rounded-3xl bg-zinc-900/80 hover:bg-zinc-900 backdrop-blur-xl border border-white/15 shadow-2xl flex items-center justify-center transition active:scale-95">
-      <svg viewBox="0 0 90 110" class="w-14 h-18 overflow-visible rory-breathe">
-        <ellipse cx="45" cy="99" rx="18" ry="4" fill="rgba(0,0,0,0.35)" />
-
-        <!-- Female Long Back Hair -->
-        <path id="dollHairBack" d="M27 26 C21 44, 23 64, 29 70 L61 70 C67 64, 69 44, 63 26 Z" fill="#31102f" class="hidden" />
-
-        <!-- Smooth Legs -->
-        <path d="M36 68 Q35 82 35 92" stroke="#f5d0b5" stroke-width="6.5" stroke-linecap="round" fill="none" />
-        <path d="M54 68 Q55 82 55 92" stroke="#f5d0b5" stroke-width="6.5" stroke-linecap="round" fill="none" />
-        <ellipse cx="34" cy="94" rx="6" ry="3.2" fill="#312e81" />
-        <ellipse cx="56" cy="94" rx="6" ry="3.2" fill="#312e81" />
-
-        <!-- Smooth Torso -->
-        <path d="M34 45 Q45 42 56 45 L54 70 Q45 73 36 70 Z" fill="#f5d0b5" />
-
-        <!-- Smooth Arms -->
-        <path d="M33 48 Q22 57 24 70" stroke="#f5d0b5" stroke-width="5.8" stroke-linecap="round" fill="none" />
-        <path id="dollRightArm" d="M57 48 Q68 57 66 70" stroke="#f5d0b5" stroke-width="5.8" stroke-linecap="round" fill="none" class="rory-wave" />
-
-        <!-- Outfit: Hoodie -->
-        <g id="outfit-hoodie">
-          <path d="M32 45 Q45 41 58 45 L56 69 Q45 72 34 69 Z" fill="#6366f1" />
-          <path d="M32 46 Q23 55 25 66" stroke="#4f46e5" stroke-width="6.2" stroke-linecap="round" fill="none" />
-          <path d="M58 46 Q67 55 65 66" stroke="#4f46e5" stroke-width="6.2" stroke-linecap="round" fill="none" />
-          <path d="M37 45 Q45 51 53 45" stroke="#c7d2fe" stroke-width="2" fill="none" stroke-linecap="round" />
-        </g>
-
-        <!-- Outfit: Tee -->
-        <g id="outfit-tee" class="hidden">
-          <path d="M33 45 Q45 42 57 45 L55 64 Q45 66 35 64 Z" fill="#10b981" />
-          <path d="M33 46 L26 54" stroke="#059669" stroke-width="6" stroke-linecap="round" />
-          <path d="M57 46 L64 54" stroke="#059669" stroke-width="6" stroke-linecap="round" />
-        </g>
-
-        <!-- Outfit: Suit -->
-        <g id="outfit-suit" class="hidden">
-          <path d="M33 45 Q45 42 57 45 L55 70 Q45 72 35 70 Z" fill="#18181b" stroke="#52525b" stroke-width="1" />
-          <polygon points="45,45 40,56 45,68 50,56" fill="#fafafa" />
-          <polygon points="45,49 43,56 45,66 47,56" fill="#e11d48" />
-        </g>
-
-        <!-- Outfit: Dress -->
-        <g id="outfit-dress" class="hidden">
-          <path d="M35 45 Q45 43 55 45 L53 60 L37 60 Z" fill="#ec4899" />
-          <path d="M37 59 L53 59 L64 84 Q45 88 26 84 Z" fill="#f472b6" />
-          <path d="M31 74 Q45 78 59 74" stroke="#fbcfe8" stroke-width="1.8" fill="none" stroke-linecap="round" />
-        </g>
-
-        <!-- Soft Rounded Head -->
-        <ellipse cx="45" cy="27" rx="16.5" ry="15" fill="#f5d0b5" />
-
-        <!-- Hair Front -->
-        <path id="dollHairFront" d="M28.5 25 C30 11, 60 11, 61.5 25 C55 19, 35 19, 28.5 25 Z" fill="#27272a" />
-
-        <!-- Cute Bow for Female -->
-        <g id="dollBow" class="hidden">
-          <path d="M58 14 L65 10 L63 17 Z" fill="#fb7185" />
-          <path d="M58 14 L51 10 L53 17 Z" fill="#fb7185" />
-          <circle cx="58" cy="14" r="2.2" fill="#ffe4e6" />
-        </g>
-
-        <!-- Eyes & Smile -->
-        <g class="rory-blink">
-          <circle cx="39.5" cy="28" r="2.1" fill="#18181b" />
-          <circle cx="50.5" cy="28" r="2.1" fill="#18181b" />
-        </g>
-        <path d="M41.5 33.5 Q45 37 48.5 33.5" stroke="#18181b" stroke-width="1.8" fill="none" stroke-linecap="round" />
-      </svg>
-    </button>
+    <div class="space-y-1">
+      <span class="text-[10px] font-bold text-zinc-400">الملابس:</span>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button type="button" data-buddy-outfit="hoodie" class="buddy-outfit-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px]">هودي</button>
+        <button type="button" data-buddy-outfit="tee" class="buddy-outfit-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]">تيشيرت</button>
+        <button type="button" data-buddy-outfit="suit" class="buddy-outfit-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]">رسمي</button>
+        <button type="button" data-buddy-outfit="dress" class="buddy-outfit-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]">فستان</button>
+      </div>
+    </div>
   </div>
 
-  <script>
-    (() => {
-      const STORAGE_KEY = 'rory_buddy_soft_doll_v1';
-      const buddy = document.getElementById('roryBuddy');
-      const btn = document.getElementById('roryBuddyBtn');
-      const panel = document.getElementById('roryBuddyPanel');
-      const closeBtn = document.getElementById('roryBuddyClose');
-      const msgEl = document.getElementById('roryBuddyMsg');
+  <button id="roryBuddyBtn" type="button" aria-label="Rory Buddy Doll" style="width:68px;height:82px;border-radius:24px;background:rgba(24,24,27,0.9);border:1px solid rgba(255,255,255,0.16);box-shadow:0 12px 30px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;cursor:grab;">
+    <svg viewBox="0 0 100 120" width="58" height="70" style="overflow:visible;">
+      <ellipse cx="50" cy="110" rx="22" ry="4.5" fill="rgba(0,0,0,0.38)" />
 
-      const hairBack = document.getElementById('dollHairBack');
-      const hairFront = document.getElementById('dollHairFront');
-      const bowEl = document.getElementById('dollBow');
+      <g class="doll-live-float">
+        <g class="doll-live-tilt">
+          <!-- Back Hair for Female -->
+          <path id="dollHairBack" d="M27 32 C20 52, 22 76, 30 82 L70 82 C78 76, 80 52, 73 32 Z" fill="#4a154b" style="display:none;" />
 
-      const outfits = {
-        hoodie: document.getElementById('outfit-hoodie'),
-        tee: document.getElementById('outfit-tee'),
-        suit: document.getElementById('outfit-suit'),
-        dress: document.getElementById('outfit-dress')
-      };
+          <!-- Curved Legs -->
+          <path d="M40 76 C39 89, 39 98, 39 104" stroke="#f6d2b8" stroke-width="7" stroke-linecap="round" fill="none" />
+          <path d="M60 76 C61 89, 61 98, 61 104" stroke="#f6d2b8" stroke-width="7" stroke-linecap="round" fill="none" />
+          <ellipse cx="38" cy="105" rx="7" ry="3.5" fill="#3730a3" />
+          <ellipse cx="62" cy="105" rx="7" ry="3.5" fill="#3730a3" />
 
-      const genderBtns = document.querySelectorAll('.buddy-gender-btn');
-      const outfitBtns = document.querySelectorAll('.buddy-outfit-btn');
+          <!-- Curved Arms -->
+          <path d="M35 53 C22 61, 22 74, 28 81" stroke="#f6d2b8" stroke-width="6.5" stroke-linecap="round" fill="none" />
+          <path d="M65 53 C78 61, 78 74, 72 81" stroke="#f6d2b8" stroke-width="6.5" stroke-linecap="round" fill="none" />
 
-      let state = { gender: 'male', outfit: 'hoodie' };
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (saved && saved.gender && saved.outfit) state = saved;
-      } catch (_) {}
+          <!-- Smooth Torso -->
+          <path d="M35 50 C42 47, 58 47, 65 50 L62 78 C55 81, 45 81, 38 78 Z" fill="#f6d2b8" />
 
-      function applyState() {
-        const isFemale = state.gender === 'female';
-        hairBack.classList.toggle('hidden', !isFemale);
-        bowEl.classList.toggle('hidden', !isFemale);
-        hairFront.setAttribute('fill', isFemale ? '#4a1942' : '#27272a');
+          <!-- Hoodie -->
+          <g id="outfit-hoodie">
+            <path d="M34 50 C42 46, 58 46, 66 50 L63 77 C55 80, 45 80, 37 77 Z" fill="#6366f1" />
+            <path d="M34 51 C23 60, 24 72, 29 78" stroke="#4f46e5" stroke-width="7" stroke-linecap="round" fill="none" />
+            <path d="M66 51 C77 60, 76 72, 71 78" stroke="#4f46e5" stroke-width="7" stroke-linecap="round" fill="none" />
+            <path d="M41 51 C46 58, 54 58, 59 51" stroke="#e0e7ff" stroke-width="2.2" stroke-linecap="round" fill="none" />
+          </g>
 
-        Object.keys(outfits).forEach((k) => {
-          outfits[k].classList.toggle('hidden', k !== state.outfit);
-        });
+          <!-- Tee -->
+          <g id="outfit-tee" style="display:none;">
+            <path d="M35 50 C42 47, 58 47, 65 50 L63 71 C55 74, 45 74, 37 71 Z" fill="#10b981" />
+            <path d="M35 51 L26 60" stroke="#059669" stroke-width="7" stroke-linecap="round" />
+            <path d="M65 51 L74 60" stroke="#059669" stroke-width="7" stroke-linecap="round" />
+          </g>
 
-        genderBtns.forEach((b) => {
-          const active = b.dataset.buddyGender === state.gender;
-          b.className = active
-            ? 'buddy-gender-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px]'
-            : 'buddy-gender-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]';
-        });
+          <!-- Suit -->
+          <g id="outfit-suit" style="display:none;">
+            <path d="M35 50 C42 47, 58 47, 65 50 L63 78 C55 81, 45 81, 37 78 Z" fill="#18181b" stroke="#52525b" stroke-width="1.2" />
+            <path d="M50 50 L43 63 L50 76 L57 63 Z" fill="#ffffff" />
+            <path d="M50 54 L47.5 63 L50 74 L52.5 63 Z" fill="#e11d48" />
+          </g>
 
-        outfitBtns.forEach((b) => {
-          const active = b.dataset.buddyOutfit === state.outfit;
-          b.className = active
-            ? 'buddy-outfit-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px]'
-            : 'buddy-outfit-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]';
-        });
+          <!-- Dress -->
+          <g id="outfit-dress" style="display:none;">
+            <path d="M37 50 C43 47, 57 47, 63 50 L60 66 L40 66 Z" fill="#ec4899" />
+            <path d="M40 65 L60 65 L74 94 C58 99, 42 99, 26 94 Z" fill="#f472b6" />
+            <path d="M32 82 C44 87, 56 87, 68 82" stroke="#fbcfe8" stroke-width="2.2" stroke-linecap="round" fill="none" />
+          </g>
 
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-      }
+          <!-- Round Head -->
+          <circle cx="50" cy="30" r="18" fill="#f6d2b8" />
 
-      genderBtns.forEach((b) => {
-        b.addEventListener('click', () => {
-          state.gender = b.dataset.buddyGender;
-          applyState();
-          msgEl.textContent = state.gender === 'female' ? 'شخصية بنوتة مرتبة والفستان يقعد عليها عدل.' : 'شخصية ولد مرتبة وجاهزة.';
-        });
-      });
+          <!-- Front Hair -->
+          <path id="dollHairFront" d="M32 28 C33 11, 67 11, 68 28 C60 21, 40 21, 32 28 Z" fill="#27272a" />
 
-      outfitBtns.forEach((b) => {
-        b.addEventListener('click', () => {
-          state.outfit = b.dataset.buddyOutfit;
-          applyState();
-          msgEl.textContent = 'تم تبديل اللبس بسلاسة.';
-        });
-      });
+          <!-- Bow for Female -->
+          <g id="dollBow" style="display:none;">
+            <path d="M65 15 L73 10 L70 18 Z" fill="#fb7185" />
+            <path d="M65 15 L57 10 L60 18 Z" fill="#fb7185" />
+            <circle cx="65" cy="15" r="2.5" fill="#ffe4e6" />
+          </g>
 
-      closeBtn.addEventListener('click', () => panel.classList.add('hidden'));
+          <!-- Blinking Eyes + Smile -->
+          <g class="doll-live-blink">
+            <circle cx="43.5" cy="31" r="2.4" fill="#18181b" />
+            <circle cx="56.5" cy="31" r="2.4" fill="#18181b" />
+            <circle cx="44.2" cy="30.2" r="0.8" fill="#ffffff" />
+            <circle cx="57.2" cy="30.2" r="0.8" fill="#ffffff" />
+          </g>
+          <path d="M44.5 37.5 C47.5 41, 52.5 41, 55.5 37.5" stroke="#18181b" stroke-width="2" stroke-linecap="round" fill="none" />
+        </g>
+      </g>
+    </svg>
+  </button>
+</div>
 
-      let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+<script>
+(() => {
+  const KEY = 'rory_buddy_smooth_v2';
+  const buddy = document.getElementById('roryBuddy');
+  const btn = document.getElementById('roryBuddyBtn');
+  const panel = document.getElementById('roryBuddyPanel');
+  const closeBtn = document.getElementById('roryBuddyClose');
+  const msgEl = document.getElementById('roryBuddyMsg');
+  const hairBack = document.getElementById('dollHairBack');
+  const hairFront = document.getElementById('dollHairFront');
+  const bowEl = document.getElementById('dollBow');
 
-      btn.addEventListener('pointerdown', (e) => {
-        dragging = true;
-        moved = false;
-        const rect = buddy.getBoundingClientRect();
-        startX = e.clientX;
-        startY = e.clientY;
-        origLeft = rect.left;
-        origTop = rect.top;
-        buddy.style.left = rect.left + 'px';
-        buddy.style.top = rect.top + 'px';
-        buddy.style.right = 'auto';
-        buddy.style.bottom = 'auto';
-        btn.setPointerCapture(e.pointerId);
-      });
+  const outfits = {
+    hoodie: document.getElementById('outfit-hoodie'),
+    tee: document.getElementById('outfit-tee'),
+    suit: document.getElementById('outfit-suit'),
+    dress: document.getElementById('outfit-dress')
+  };
 
-      btn.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
-        if (!moved) return;
-        const maxX = window.innerWidth - buddy.offsetWidth - 8;
-        const maxY = window.innerHeight - buddy.offsetHeight - 8;
-        buddy.style.left = Math.max(8, Math.min(maxX, origLeft + dx)) + 'px';
-        buddy.style.top = Math.max(8, Math.min(maxY, origTop + dy)) + 'px';
-      });
+  let state = { gender: 'male', outfit: 'hoodie' };
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && saved.gender && saved.outfit) state = saved;
+  } catch (_) {}
 
-      btn.addEventListener('pointerup', () => {
-        dragging = false;
-        if (!moved) panel.classList.toggle('hidden');
-      });
+  function renderBuddy() {
+    const isFemale = state.gender === 'female';
+    hairBack.style.display = isFemale ? 'block' : 'none';
+    bowEl.style.display = isFemale ? 'block' : 'none';
+    hairFront.setAttribute('fill', isFemale ? '#581c87' : '#27272a');
 
-      applyState();
-    })();
-  </script>
+    Object.keys(outfits).forEach((k) => {
+      outfits[k].style.display = k === state.outfit ? 'block' : 'none';
+    });
+
+    document.querySelectorAll('.buddy-gender-btn').forEach((b) => {
+      const active = b.dataset.buddyGender === state.gender;
+      b.className = active
+        ? 'buddy-gender-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px]'
+        : 'buddy-gender-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]';
+    });
+
+    document.querySelectorAll('.buddy-outfit-btn').forEach((b) => {
+      const active = b.dataset.buddyOutfit === state.outfit;
+      b.className = active
+        ? 'buddy-outfit-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px]'
+        : 'buddy-outfit-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]';
+    });
+
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  document.querySelectorAll('.buddy-gender-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.gender = b.dataset.buddyGender;
+      renderBuddy();
+      msgEl.textContent = state.gender === 'female' ? 'شخصية بنوتة ناعمة جاهزة.' : 'شخصية ولد ناعمة جاهزة.';
+    });
+  });
+
+  document.querySelectorAll('.buddy-outfit-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.outfit = b.dataset.buddyOutfit;
+      renderBuddy();
+      msgEl.textContent = 'تم تبديل اللبس بنجاح.';
+    });
+  });
+
+  closeBtn.addEventListener('click', () => panel.classList.add('hidden'));
+
+  let dragging = false, moved = false, startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+  btn.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    moved = false;
+    const rect = buddy.getBoundingClientRect();
+    startX = e.clientX;
+    startY = e.clientY;
+    startLeft = rect.left;
+    startTop = rect.top;
+    buddy.style.left = rect.left + 'px';
+    buddy.style.top = rect.top + 'px';
+    buddy.style.right = 'auto';
+    buddy.style.bottom = 'auto';
+    btn.setPointerCapture(e.pointerId);
+  });
+
+  btn.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+    if (!moved) return;
+    const maxX = window.innerWidth - buddy.offsetWidth - 8;
+    const maxY = window.innerHeight - buddy.offsetHeight - 8;
+    buddy.style.left = Math.max(8, Math.min(maxX, startLeft + dx)) + 'px';
+    buddy.style.top = Math.max(8, Math.min(maxY, startTop + dy)) + 'px';
+  });
+
+  btn.addEventListener('pointerup', () => {
+    dragging = false;
+    if (!moved) panel.classList.toggle('hidden');
+  });
+
+  renderBuddy();
+})();
+</script>
 </body>
 </html>
