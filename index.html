@@ -1960,139 +1960,215 @@
   }
   window.addEventListener('load', initRoryExtras);
 })();
-</script>
-  <!-- Rory Buddy Smooth Live Doll -->
+<!-- Rory Buddy 3D Interactive Wardrobe & Quests -->
 <style>
-  @keyframes smoothFloat {
-    0%, 100% { transform: translateY(0px) scale(1); }
-    50% { transform: translateY(-3px) scale(1.02); }
+  @keyframes rory3dFloat {
+    0%, 100% { transform: translateY(0px) rotateX(2deg) rotateY(-4deg); }
+    50% { transform: translateY(-4px) rotateX(-2deg) rotateY(4deg); }
   }
-  @keyframes smoothBlink {
-    0%, 88%, 100% { transform: scaleY(1); }
-    92%, 96% { transform: scaleY(0.08); }
+  @keyframes rory3dBlink {
+    0%, 90%, 100% { transform: scaleY(1); }
+    94%, 97% { transform: scaleY(0.08); }
   }
-  @keyframes smoothTilt {
-    0%, 100% { transform: rotate(-2deg); }
-    50% { transform: rotate(2deg); }
+  .rory3d-stage {
+    perspective: 700px;
   }
-  .doll-live-float {
-    animation: smoothFloat 2.4s ease-in-out infinite;
-    transform-box: fill-box;
-    transform-origin: center bottom;
+  .rory3d-body {
+    transform-style: preserve-3d;
+    animation: rory3dFloat 3.2s ease-in-out infinite;
+    filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55));
+    transition: transform 0.15s ease-out;
   }
-  .doll-live-blink {
-    animation: smoothBlink 3.4s ease-in-out infinite;
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  .doll-live-tilt {
-    animation: smoothTilt 3.2s ease-in-out infinite;
+  .rory3d-blink {
+    animation: rory3dBlink 3.8s ease-in-out infinite;
     transform-box: fill-box;
     transform-origin: center;
   }
 </style>
 
 <div id="roryBuddy" style="position:fixed;bottom:92px;left:16px;z-index:60;user-select:none;touch-action:none;">
-  <div id="roryBuddyPanel" class="hidden mb-2 w-64 rounded-3xl bg-zinc-900/95 backdrop-blur-xl border border-white/15 p-3.5 text-xs text-zinc-100 shadow-2xl space-y-2.5">
+  <!-- Wardrobe & Quests Panel -->
+  <div id="roryBuddyPanel" class="hidden mb-2.5 w-72 rounded-3xl bg-zinc-950/95 backdrop-blur-xl border border-white/15 p-3.5 text-xs text-zinc-100 shadow-2xl space-y-3">
     <div class="flex items-center justify-between border-b border-white/10 pb-2">
-      <span class="font-extrabold text-indigo-300">خزانة روري</span>
+      <div class="flex items-center gap-1.5">
+        <span class="font-extrabold text-indigo-300">خزانة روري 3D</span>
+        <span id="roryQuestBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">0/3 مهام</span>
+      </div>
       <button id="roryBuddyClose" type="button" class="text-zinc-400 hover:text-white text-xs px-1.5">✕</button>
     </div>
 
-    <p id="roryBuddyMsg" class="text-[11px] text-zinc-300 leading-relaxed">أتحرك وأتنفس وياك! اسحبني أو بدّل شكلي ولبسي.</p>
+    <p id="roryBuddyMsg" class="text-[11px] text-zinc-300 leading-relaxed">اختر شخصيتك الوحيدة، وأكمل المهام حتى تفتح ملابس حصرية!</p>
 
+    <!-- Character Selection (Choose ONE) -->
     <div class="space-y-1">
-      <span class="text-[10px] font-bold text-zinc-400">الشخصية:</span>
-      <div class="grid grid-cols-2 gap-1.5">
-        <button type="button" data-buddy-gender="male" class="buddy-gender-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px]">ذكر</button>
-        <button type="button" data-buddy-gender="female" class="buddy-gender-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]">أنثى</button>
+      <span class="text-[10px] font-bold text-zinc-400">اختر شخصيتك (واحدة فقط):</span>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button type="button" data-char="girl" class="rory-char-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px]">بنوتة 3D</button>
+        <button type="button" data-char="cat" class="rory-char-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]">قط 3D</button>
+        <button type="button" data-char="bot" class="rory-char-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]">روبوت 3D</button>
       </div>
     </div>
 
+    <!-- Outfits (Base + Quest Unlocks) -->
     <div class="space-y-1">
-      <span class="text-[10px] font-bold text-zinc-400">الملابس:</span>
+      <span class="text-[10px] font-bold text-zinc-400">الملابس والستايل:</span>
       <div class="grid grid-cols-2 gap-1.5">
-        <button type="button" data-buddy-outfit="hoodie" class="buddy-outfit-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px]">هودي</button>
-        <button type="button" data-buddy-outfit="tee" class="buddy-outfit-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]">تيشيرت</button>
-        <button type="button" data-buddy-outfit="suit" class="buddy-outfit-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]">رسمي</button>
-        <button type="button" data-buddy-outfit="dress" class="buddy-outfit-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]">فستان</button>
+        <button type="button" data-outfit="default" class="rory-outfit-btn py-1.5 px-2 rounded-xl bg-indigo-600 text-white font-bold text-[11px]">الزي الأساسي</button>
+        <button type="button" data-outfit="cyber" class="rory-outfit-btn py-1.5 px-2 rounded-xl bg-zinc-800 text-zinc-400 font-bold text-[11px]">🔒 نيون سايبر</button>
+        <button type="button" data-outfit="royal" class="rory-outfit-btn py-1.5 px-2 rounded-xl bg-zinc-800 text-zinc-400 font-bold text-[11px]">🔒 ملكي ذهبي</button>
+        <button type="button" data-outfit="shadow" class="rory-outfit-btn py-1.5 px-2 rounded-xl bg-zinc-800 text-zinc-400 font-bold text-[11px]">🔒 طيف الليل</button>
+      </div>
+    </div>
+
+    <!-- Quests Section -->
+    <div class="space-y-1.5 border-t border-white/10 pt-2">
+      <span class="text-[10px] font-bold text-amber-300">المهام لفتح الملابس الخاصة:</span>
+      <div class="space-y-1">
+        <button type="button" data-quest="q1" class="rory-quest-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-[10px] text-right">
+          <span>1. تفاعل مع روري (اضغط لإنجاز)</span>
+          <span class="quest-status text-amber-400 font-bold">فتح نيون</span>
+        </button>
+        <button type="button" data-quest="q2" class="rory-quest-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-[10px] text-right">
+          <span>2. جرّب تدوير أو سحب الدمية</span>
+          <span class="quest-status text-amber-400 font-bold">فتح ملكي</span>
+        </button>
+        <button type="button" data-quest="q3" class="rory-quest-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-[10px] text-right">
+          <span>3. استكشف خزانة الشخصيات</span>
+          <span class="quest-status text-amber-400 font-bold">فتح طيف</span>
+        </button>
       </div>
     </div>
   </div>
 
-  <button id="roryBuddyBtn" type="button" aria-label="Rory Buddy Doll" style="width:68px;height:82px;border-radius:24px;background:rgba(24,24,27,0.9);border:1px solid rgba(255,255,255,0.16);box-shadow:0 12px 30px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;cursor:grab;">
-    <svg viewBox="0 0 100 120" width="58" height="70" style="overflow:visible;">
-      <ellipse cx="50" cy="110" rx="22" ry="4.5" fill="rgba(0,0,0,0.38)" />
+  <!-- 3D Floating Character Avatar Button -->
+  <button id="roryBuddyBtn" type="button" aria-label="Rory 3D Buddy" class="rory3d-stage" style="width:76px;height:90px;border-radius:26px;background:radial-gradient(circle at 30% 20%, rgba(63,63,70,0.9), rgba(9,9,11,0.95));border:1px solid rgba(255,255,255,0.18);box-shadow:0 14px 32px rgba(0,0,0,0.55), inset 0 1px 1px rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;cursor:grab;">
+    <svg id="rory3dSvg" class="rory3d-body" viewBox="0 0 120 140" width="66" height="78" style="overflow:visible;">
+      <defs>
+        <!-- 3D Skin & Fur Gradients -->
+        <radialGradient id="skin3d" cx="38%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#ffe4d6" />
+          <stop offset="65%" stop-color="#f3bfa3" />
+          <stop offset="100%" stop-color="#c98a6b" />
+        </radialGradient>
+        <radialGradient id="catFur3d" cx="38%" cy="28%" r="68%">
+          <stop offset="0%" stop-color="#fdba74" />
+          <stop offset="60%" stop-color="#ea580c" />
+          <stop offset="100%" stop-color="#9a3412" />
+        </radialGradient>
+        <radialGradient id="botShell3d" cx="35%" cy="25%" r="70%">
+          <stop offset="0%" stop-color="#f4f4f5" />
+          <stop offset="65%" stop-color="#a1a1aa" />
+          <stop offset="100%" stop-color="#3f3f46" />
+        </radialGradient>
+        <radialGradient id="visor3d" cx="35%" cy="25%" r="70%">
+          <stop offset="0%" stop-color="#3f3f46" />
+          <stop offset="60%" stop-color="#18181b" />
+          <stop offset="100%" stop-color="#09090b" />
+        </radialGradient>
+        <!-- Outfit 3D Gradients -->
+        <linearGradient id="outfitDefaultGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#3f3f46" />
+          <stop offset="100%" stop-color="#18181b" />
+        </linearGradient>
+        <linearGradient id="outfitCyberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#06b6d4" />
+          <stop offset="50%" stop-color="#6366f1" />
+          <stop offset="100%" stop-color="#ec4899" />
+        </linearGradient>
+        <linearGradient id="outfitRoyalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fde047" />
+          <stop offset="55%" stop-color="#eab308" />
+          <stop offset="100%" stop-color="#854d0e" />
+        </linearGradient>
+        <linearGradient id="outfitShadowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#7c3aed" />
+          <stop offset="60%" stop-color="#311042" />
+          <stop offset="100%" stop-color="#09090b" />
+        </linearGradient>
+      </defs>
 
-      <g class="doll-live-float">
-        <g class="doll-live-tilt">
-          <!-- Back Hair for Female -->
-          <path id="dollHairBack" d="M27 32 C20 52, 22 76, 30 82 L70 82 C78 76, 80 52, 73 32 Z" fill="#4a154b" style="display:none;" />
+      <!-- Ground 3D Shadow -->
+      <ellipse cx="60" cy="130" rx="28" ry="6" fill="rgba(0,0,0,0.45)" />
 
-          <!-- Curved Legs -->
-          <path d="M40 76 C39 89, 39 98, 39 104" stroke="#f6d2b8" stroke-width="7" stroke-linecap="round" fill="none" />
-          <path d="M60 76 C61 89, 61 98, 61 104" stroke="#f6d2b8" stroke-width="7" stroke-linecap="round" fill="none" />
-          <ellipse cx="38" cy="105" rx="7" ry="3.5" fill="#3730a3" />
-          <ellipse cx="62" cy="105" rx="7" ry="3.5" fill="#3730a3" />
+      <!-- 3D Shoes & Legs -->
+      <rect x="44" y="96" width="11" height="24" rx="5.5" fill="#27272a" />
+      <rect x="65" y="96" width="11" height="24" rx="5.5" fill="#27272a" />
+      <rect x="40" y="115" width="17" height="10" rx="5" fill="#f8fafc" />
+      <rect x="63" y="115" width="17" height="10" rx="5" fill="#f8fafc" />
+      <path d="M41 120 H56 M64 120 H79" stroke="#f472b6" stroke-width="2.5" stroke-linecap="round" />
 
-          <!-- Curved Arms -->
-          <path d="M35 53 C22 61, 22 74, 28 81" stroke="#f6d2b8" stroke-width="6.5" stroke-linecap="round" fill="none" />
-          <path d="M65 53 C78 61, 78 74, 72 81" stroke="#f6d2b8" stroke-width="6.5" stroke-linecap="round" fill="none" />
+      <!-- 3D Hoodie / Outfit Body -->
+      <path id="rory3dTorso" d="M36 62 C36 54, 84 54, 84 62 L87 96 C87 102, 33 102, 33 96 Z" fill="url(#outfitDefaultGrad)" />
+      <!-- Hoodie Pocket & Drawstrings -->
+      <path d="M46 80 H74 L76 94 H44 Z" fill="rgba(0,0,0,0.22)" />
+      <path d="M54 62 V74 M66 62 V74" stroke="#e4e4e7" stroke-width="2" stroke-linecap="round" />
 
-          <!-- Smooth Torso -->
-          <path d="M35 50 C42 47, 58 47, 65 50 L62 78 C55 81, 45 81, 38 78 Z" fill="#f6d2b8" />
+      <!-- 3D Arms -->
+      <rect x="25" y="62" width="12" height="30" rx="6" transform="rotate(10 25 62)" fill="url(#outfitDefaultGrad)" />
+      <rect x="83" y="62" width="12" height="30" rx="6" transform="rotate(-10 95 62)" fill="url(#outfitDefaultGrad)" />
+      <circle cx="27" cy="93" r="5.5" fill="url(#skin3d)" />
+      <circle cx="93" cy="93" r="5.5" fill="url(#skin3d)" />
 
-          <!-- Hoodie -->
-          <g id="outfit-hoodie">
-            <path d="M34 50 C42 46, 58 46, 66 50 L63 77 C55 80, 45 80, 37 77 Z" fill="#6366f1" />
-            <path d="M34 51 C23 60, 24 72, 29 78" stroke="#4f46e5" stroke-width="7" stroke-linecap="round" fill="none" />
-            <path d="M66 51 C77 60, 76 72, 71 78" stroke="#4f46e5" stroke-width="7" stroke-linecap="round" fill="none" />
-            <path d="M41 51 C46 58, 54 58, 59 51" stroke="#e0e7ff" stroke-width="2.2" stroke-linecap="round" fill="none" />
-          </g>
-
-          <!-- Tee -->
-          <g id="outfit-tee" style="display:none;">
-            <path d="M35 50 C42 47, 58 47, 65 50 L63 71 C55 74, 45 74, 37 71 Z" fill="#10b981" />
-            <path d="M35 51 L26 60" stroke="#059669" stroke-width="7" stroke-linecap="round" />
-            <path d="M65 51 L74 60" stroke="#059669" stroke-width="7" stroke-linecap="round" />
-          </g>
-
-          <!-- Suit -->
-          <g id="outfit-suit" style="display:none;">
-            <path d="M35 50 C42 47, 58 47, 65 50 L63 78 C55 81, 45 81, 37 78 Z" fill="#18181b" stroke="#52525b" stroke-width="1.2" />
-            <path d="M50 50 L43 63 L50 76 L57 63 Z" fill="#ffffff" />
-            <path d="M50 54 L47.5 63 L50 74 L52.5 63 Z" fill="#e11d48" />
-          </g>
-
-          <!-- Dress -->
-          <g id="outfit-dress" style="display:none;">
-            <path d="M37 50 C43 47, 57 47, 63 50 L60 66 L40 66 Z" fill="#ec4899" />
-            <path d="M40 65 L60 65 L74 94 C58 99, 42 99, 26 94 Z" fill="#f472b6" />
-            <path d="M32 82 C44 87, 56 87, 68 82" stroke="#fbcfe8" stroke-width="2.2" stroke-linecap="round" fill="none" />
-          </g>
-
-          <!-- Round Head -->
-          <circle cx="50" cy="30" r="18" fill="#f6d2b8" />
-
-          <!-- Front Hair -->
-          <path id="dollHairFront" d="M32 28 C33 11, 67 11, 68 28 C60 21, 40 21, 32 28 Z" fill="#27272a" />
-
-          <!-- Bow for Female -->
-          <g id="dollBow" style="display:none;">
-            <path d="M65 15 L73 10 L70 18 Z" fill="#fb7185" />
-            <path d="M65 15 L57 10 L60 18 Z" fill="#fb7185" />
-            <circle cx="65" cy="15" r="2.5" fill="#ffe4e6" />
-          </g>
-
-          <!-- Blinking Eyes + Smile -->
-          <g class="doll-live-blink">
-            <circle cx="43.5" cy="31" r="2.4" fill="#18181b" />
-            <circle cx="56.5" cy="31" r="2.4" fill="#18181b" />
-            <circle cx="44.2" cy="30.2" r="0.8" fill="#ffffff" />
-            <circle cx="57.2" cy="30.2" r="0.8" fill="#ffffff" />
-          </g>
-          <path d="M44.5 37.5 C47.5 41, 52.5 41, 55.5 37.5" stroke="#18181b" stroke-width="2" stroke-linecap="round" fill="none" />
+      <!-- CHARACTER 1: 3D GIRL -->
+      <g id="char-girl">
+        <!-- Back Ponytail -->
+        <path d="M78 34 C96 36, 98 62, 84 68 C86 54, 82 44, 75 40 Z" fill="#18181b" />
+        <!-- 3D Round Head -->
+        <circle cx="60" cy="38" r="24" fill="url(#skin3d)" />
+        <!-- Blush -->
+        <ellipse cx="46" cy="44" rx="4.5" ry="2.5" fill="#fb7185" opacity="0.45" />
+        <ellipse cx="74" cy="44" rx="4.5" ry="2.5" fill="#fb7185" opacity="0.45" />
+        <!-- Glossy 3D Hair Bangs -->
+        <path d="M35 38 C35 14, 85 14, 85 38 C76 26, 62 24, 52 33 C45 27, 39 30, 35 38 Z" fill="#18181b" />
+        <path d="M44 19 C54 15, 68 16, 75 21" stroke="#52525b" stroke-width="2.2" stroke-linecap="round" fill="none" />
+        <!-- Cute Bow Clip -->
+        <path d="M77 21 L84 17 L82 25 Z M77 21 L71 17 L73 25 Z" fill="#f472b6" />
+        <!-- Expressive 3D Eyes -->
+        <g class="rory3d-blink">
+          <circle cx="50" cy="39" r="4.5" fill="#18181b" />
+          <circle cx="70" cy="39" r="4.5" fill="#18181b" />
+          <circle cx="48.5" cy="37.3" r="1.7" fill="#ffffff" />
+          <circle cx="68.5" cy="37.3" r="1.7" fill="#ffffff" />
         </g>
+        <path d="M55 48 Q60 52 65 48" stroke="#9f1239" stroke-width="2" fill="none" stroke-linecap="round" />
+      </g>
+
+      <!-- CHARACTER 2: 3D CAT -->
+      <g id="char-cat" style="display:none;">
+        <!-- 3D Cat Ears -->
+        <path d="M38 24 L34 6 L52 16 Z" fill="url(#catFur3d)" />
+        <path d="M82 24 L86 6 L68 16 Z" fill="url(#catFur3d)" />
+        <path d="M39 21 L37 10 L48 16 Z" fill="#fbcfe8" />
+        <path d="M81 21 L83 10 L72 16 Z" fill="#fbcfe8" />
+        <!-- 3D Cat Head -->
+        <ellipse cx="60" cy="38" rx="25" ry="22" fill="url(#catFur3d)" />
+        <ellipse cx="60" cy="43" rx="14" ry="11" fill="#fff7ed" />
+        <!-- Cat Eyes -->
+        <g class="rory3d-blink">
+          <circle cx="49" cy="36" r="4.8" fill="#18181b" />
+          <circle cx="71" cy="36" r="4.8" fill="#18181b" />
+          <circle cx="47.5" cy="34.3" r="1.8" fill="#ffffff" />
+          <circle cx="69.5" cy="34.3" r="1.8" fill="#ffffff" />
+        </g>
+        <polygon points="57,42 63,42 60,45.5" fill="#fb7185" />
+        <path d="M54 47 Q60 51 66 47" stroke="#7c2d12" stroke-width="1.8" fill="none" stroke-linecap="round" />
+      </g>
+
+      <!-- CHARACTER 3: 3D HOODIE BOT -->
+      <g id="char-bot" style="display:none;">
+        <!-- Cat-Ear Hoodie Shell -->
+        <path d="M39 22 L37 8 L52 16 Z" fill="url(#botShell3d)" />
+        <path d="M81 22 L83 8 L68 16 Z" fill="url(#botShell3d)" />
+        <rect x="34" y="14" width="52" height="46" rx="22" fill="url(#botShell3d)" />
+        <!-- Glossy Dark Visor -->
+        <rect x="40" y="21" width="40" height="33" rx="15" fill="url(#visor3d)" />
+        <!-- Glowing Eyes -->
+        <g class="rory3d-blink">
+          <rect x="47" y="31" width="6" height="12" rx="3" fill="#fb7185" />
+          <rect x="67" y="31" width="6" height="12" rx="3" fill="#fb7185" />
+        </g>
+        <!-- Visor Highlight -->
+        <path d="M46 25 Q60 22 74 25" stroke="rgba(255,255,255,0.35)" stroke-width="2" fill="none" stroke-linecap="round" />
       </g>
     </svg>
   </button>
@@ -2100,75 +2176,121 @@
 
 <script>
 (() => {
-  const KEY = 'rory_buddy_smooth_v2';
+  const STORAGE_KEY = 'rory_buddy_3d_v3';
   const buddy = document.getElementById('roryBuddy');
   const btn = document.getElementById('roryBuddyBtn');
+  const svg = document.getElementById('rory3dSvg');
   const panel = document.getElementById('roryBuddyPanel');
   const closeBtn = document.getElementById('roryBuddyClose');
   const msgEl = document.getElementById('roryBuddyMsg');
-  const hairBack = document.getElementById('dollHairBack');
-  const hairFront = document.getElementById('dollHairFront');
-  const bowEl = document.getElementById('dollBow');
+  const badgeEl = document.getElementById('roryQuestBadge');
+  const torsoEl = document.getElementById('rory3dTorso');
 
-  const outfits = {
-    hoodie: document.getElementById('outfit-hoodie'),
-    tee: document.getElementById('outfit-tee'),
-    suit: document.getElementById('outfit-suit'),
-    dress: document.getElementById('outfit-dress')
+  const chars = {
+    girl: document.getElementById('char-girl'),
+    cat: document.getElementById('char-cat'),
+    bot: document.getElementById('char-bot')
   };
 
-  let state = { gender: 'male', outfit: 'hoodie' };
+  const outfitMap = {
+    default: { grad: 'url(#outfitDefaultGrad)', quest: null, label: 'الزي الأساسي' },
+    cyber:   { grad: 'url(#outfitCyberGrad)',   quest: 'q1', label: 'نيون سايبر' },
+    royal:   { grad: 'url(#outfitRoyalGrad)',   quest: 'q2', label: 'ملكي ذهبي' },
+    shadow:  { grad: 'url(#outfitShadowGrad)',  quest: 'q3', label: 'طيف الليل' }
+  };
+
+  let state = {
+    char: 'girl',
+    outfit: 'default',
+    quests: { q1: false, q2: false, q3: false }
+  };
+
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (saved && saved.gender && saved.outfit) state = saved;
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && saved.char) state = { ...state, ...saved };
   } catch (_) {}
 
-  function renderBuddy() {
-    const isFemale = state.gender === 'female';
-    hairBack.style.display = isFemale ? 'block' : 'none';
-    bowEl.style.display = isFemale ? 'block' : 'none';
-    hairFront.setAttribute('fill', isFemale ? '#581c87' : '#27272a');
-
-    Object.keys(outfits).forEach((k) => {
-      outfits[k].style.display = k === state.outfit ? 'block' : 'none';
+  function saveAndRender() {
+    Object.keys(chars).forEach((k) => {
+      chars[k].style.display = k === state.char ? 'block' : 'none';
     });
 
-    document.querySelectorAll('.buddy-gender-btn').forEach((b) => {
-      const active = b.dataset.buddyGender === state.gender;
+    const chosenOutfit = outfitMap[state.outfit] || outfitMap.default;
+    torsoEl.setAttribute('fill', chosenOutfit.grad);
+    document.querySelectorAll('#rory3dSvg rect[rx="6"]').forEach((arm) => {
+      arm.setAttribute('fill', chosenOutfit.grad);
+    });
+
+    document.querySelectorAll('.rory-char-btn').forEach((b) => {
+      const active = b.dataset.char === state.char;
       b.className = active
-        ? 'buddy-gender-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px]'
-        : 'buddy-gender-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]';
+        ? 'rory-char-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px]'
+        : 'rory-char-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]';
     });
 
-    document.querySelectorAll('.buddy-outfit-btn').forEach((b) => {
-      const active = b.dataset.buddyOutfit === state.outfit;
+    document.querySelectorAll('.rory-outfit-btn').forEach((b) => {
+      const key = b.dataset.outfit;
+      const reqQuest = outfitMap[key].quest;
+      const unlocked = !reqQuest || state.quests[reqQuest];
+      const active = state.outfit === key;
+      b.textContent = unlocked ? outfitMap[key].label : `🔒 ${outfitMap[key].label}`;
       b.className = active
-        ? 'buddy-outfit-btn py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px]'
-        : 'buddy-outfit-btn py-1.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-[11px]';
+        ? 'rory-outfit-btn py-1.5 px-2 rounded-xl bg-indigo-600 text-white font-bold text-[11px]'
+        : unlocked
+          ? 'rory-outfit-btn py-1.5 px-2 rounded-xl bg-zinc-800 text-zinc-200 font-bold text-[11px]'
+          : 'rory-outfit-btn py-1.5 px-2 rounded-xl bg-zinc-900 text-zinc-500 font-bold text-[11px] opacity-75';
     });
 
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+    let doneCount = 0;
+    document.querySelectorAll('.rory-quest-btn').forEach((b) => {
+      const q = b.dataset.quest;
+      const done = !!state.quests[q];
+      if (done) doneCount++;
+      const statusEl = b.querySelector('.quest-status');
+      statusEl.textContent = done ? '✓ مفتوح' : 'أكمل المهمة';
+      statusEl.className = done ? 'quest-status text-emerald-400 font-bold' : 'quest-status text-amber-400 font-bold';
+    });
+
+    badgeEl.textContent = `${doneCount}/3 مهام`;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
   }
 
-  document.querySelectorAll('.buddy-gender-btn').forEach((b) => {
+  document.querySelectorAll('.rory-char-btn').forEach((b) => {
     b.addEventListener('click', () => {
-      state.gender = b.dataset.buddyGender;
-      renderBuddy();
-      msgEl.textContent = state.gender === 'female' ? 'شخصية بنوتة ناعمة جاهزة.' : 'شخصية ولد ناعمة جاهزة.';
+      state.char = b.dataset.char;
+      state.quests.q3 = true;
+      msgEl.textContent = 'تم اختيار شخصيتك الوحيدة! وتم إنجاز مهمة استكشاف الشخصيات.';
+      saveAndRender();
     });
   });
 
-  document.querySelectorAll('.buddy-outfit-btn').forEach((b) => {
+  document.querySelectorAll('.rory-outfit-btn').forEach((b) => {
     b.addEventListener('click', () => {
-      state.outfit = b.dataset.buddyOutfit;
-      renderBuddy();
-      msgEl.textContent = 'تم تبديل اللبس بنجاح.';
+      const key = b.dataset.outfit;
+      const req = outfitMap[key].quest;
+      if (req && !state.quests[req]) {
+        msgEl.textContent = 'هذا اللبس مقفول! أكمل المهمة المربوطة بيه من القائمة جوه حتى يفتح.';
+        return;
+      }
+      state.outfit = key;
+      msgEl.textContent = `تم لبس (${outfitMap[key].label}) بنجاح!`;
+      saveAndRender();
+    });
+  });
+
+  document.querySelectorAll('.rory-quest-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      const q = b.dataset.quest;
+      state.quests[q] = true;
+      msgEl.textContent = 'مبروك! انفتح لك لبس خاص جديد بالخزانة.';
+      saveAndRender();
     });
   });
 
   closeBtn.addEventListener('click', () => panel.classList.add('hidden'));
 
-  let dragging = false, moved = false, startX = 0, startY = 0, startLeft = 0, startTop = 0;
+  // 3D Interactive Drag + Tilt + Quest 1 & 2 Unlock
+  let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
 
   btn.addEventListener('pointerdown', (e) => {
     dragging = true;
@@ -2176,8 +2298,8 @@
     const rect = buddy.getBoundingClientRect();
     startX = e.clientX;
     startY = e.clientY;
-    startLeft = rect.left;
-    startTop = rect.top;
+    origLeft = rect.left;
+    origTop = rect.top;
     buddy.style.left = rect.left + 'px';
     buddy.style.top = rect.top + 'px';
     buddy.style.right = 'auto';
@@ -2191,18 +2313,27 @@
     const dy = e.clientY - startY;
     if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
     if (!moved) return;
+    state.quests.q2 = true;
+    svg.style.transform = `rotateY(${Math.max(-25, Math.min(25, dx * 0.35))}deg) rotateX(${Math.max(-20, Math.min(20, -dy * 0.35))}deg)`;
     const maxX = window.innerWidth - buddy.offsetWidth - 8;
     const maxY = window.innerHeight - buddy.offsetHeight - 8;
-    buddy.style.left = Math.max(8, Math.min(maxX, startLeft + dx)) + 'px';
-    buddy.style.top = Math.max(8, Math.min(maxY, startTop + dy)) + 'px';
+    buddy.style.left = Math.max(8, Math.min(maxX, origLeft + dx)) + 'px';
+    buddy.style.top = Math.max(8, Math.min(maxY, origTop + dy)) + 'px';
   });
 
   btn.addEventListener('pointerup', () => {
     dragging = false;
-    if (!moved) panel.classList.toggle('hidden');
+    svg.style.transform = '';
+    if (!moved) {
+      state.quests.q1 = true;
+      panel.classList.toggle('hidden');
+      saveAndRender();
+    } else {
+      saveAndRender();
+    }
   });
 
-  renderBuddy();
+  saveAndRender();
 })();
 </script>
 </body>
