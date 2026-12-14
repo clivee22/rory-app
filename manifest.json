@@ -2,12 +2,14 @@
   "background_color": "#000000",
   "dir": "rtl",
   "display": "standalone",
+  "id": "/rory-app/",
   "name": "Rory - Clive",
   "orientation": "any",
   "scope": "/rory-app/",
   "short_name": "Rory",
   "start_url": "/rory-app/",
   "theme_color": "#000000",
+  "categories": ["utilities", "entertainment"],
   "description": "Clive AI assistant app for chat, images, and smart tools",
   "icons": [
     {
