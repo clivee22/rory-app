@@ -1,8 +1,8 @@
 /* sw.js — يخلي روري يفتح بدون نت. الصفحة والملفات: الشبكة أولاً (يوصلك آخر تعديل) وإذا ماكو نت من الكاش. */
-const CACHE = 'rory-v3';
+const CACHE = 'rory-v4';
 const FILES = [
   './', './index.html', './app.css', './core.js', './ai.js', './lock.js', './chat.js', './photos.js',
-  './tools.js', './games.js', './notes.js', './settings.js', './app.js', './manifest.json',
+  './voice.js', './games.js', './notes.js', './settings.js', './app.js', './manifest.json',
   './launchericon-192x192.png', './launchericon-512x512.png'
 ];
 

@@ -23,7 +23,6 @@
   let attached = null;      // { mime, data(base64), thumb }
   let sending = false;
   let ctl = null;
-  let speakingText = '';
 
   // ---------- التخزين ----------
   function loadHistory() {
@@ -42,7 +41,7 @@
     chips.hidden = messages.length > 0;
     if (!messages.length) {
       list.innerHTML = `<div class="chat-empty"><b>هلا ${R.esc(R.settings.name)}، أنا روري جاهز وياك!</b>
-        <span class="muted">اكتب سؤالك، أو دز صورة 📎، أو تكلم 🎙️. وإذا تريد ردود حية ضيف مفتاح Gemini من 🔑.</span></div>`;
+        <span class="muted">اكتب سؤالك، أو دز صورة 📎، أو تكلم 🎙️. وللردود الذكية الحقيقية ضيف مفتاح الذكاء من 🔑.</span></div>`;
       return;
     }
     list.innerHTML = messages.map((m, i) => {
@@ -60,7 +59,7 @@
     if (!b) return;
     const m = messages[Number(b.dataset.i)];
     if (!m) return;
-    if (b.dataset.act === 'copy') R.copy(m.text); else speak(m.text);
+    if (b.dataset.act === 'copy') R.copy(m.text); else R.voice.speak(m.text);
   });
 
   const nearBottom = () => list.scrollHeight - list.scrollTop - list.clientHeight < 140;
@@ -93,11 +92,18 @@
     input.style.height = Math.min(input.scrollHeight, Math.round(window.innerHeight * 0.4)) + 'px';
   }
   input.addEventListener('input', autosize);
+  const tabChat = $('#tab-chat');
+  let blurTimer;
+  input.addEventListener('focus', () => { clearTimeout(blurTimer); tabChat.classList.add('typing'); });
+  input.addEventListener('blur', () => { blurTimer = setTimeout(() => tabChat.classList.remove('typing'), 250); });
+  sendBtn.addEventListener('mousedown', (e) => e.preventDefault());   // يبقي الكيبورد مفتوح بعد الإرسال
   const touch = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   input.addEventListener('keydown', (e) => {
     // موبايل: Enter سطر جديد (الإرسال بالزر). كمبيوتر: Enter يرسل، Shift+Enter سطر جديد
     if (e.key === 'Enter' && !e.shiftKey && !touch) { e.preventDefault(); onSendClick(); }
   });
+  // لمس منطقة الرسائل يقفل الكيبورد ويرجع الشريط العلوي
+  list.addEventListener('click', (e) => { if (!e.target.closest('[data-act]') && document.activeElement === input) input.blur(); });
   chips.addEventListener('click', (e) => {
     const c = e.target.closest('[data-cmd]');
     if (!c) return;
@@ -162,36 +168,21 @@
   }
   micBtn.addEventListener('click', toggleMic);
 
-  // ---------- الصوت: استماع للرد ----------
-  function speak(text) {
-    if (!('speechSynthesis' in window)) { R.toast('القراءة الصوتية غير مدعومة', true); return; }
-    const ss = window.speechSynthesis;
-    if (ss.speaking) { ss.cancel(); if (speakingText === text) { speakingText = ''; return; } }
-    speakingText = text;
-    const clean = text.replace(/```[\s\S]*?```/g, ' ').replace(/[*`#_>•]/g, ' ').replace(/\s+/g, ' ').trim();
-    const u = new SpeechSynthesisUtterance(clean);
-    u.lang = 'ar-SA';
-    const voices = ss.getVoices();
-    const v = voices.find((x) => /^ar/i.test(x.lang));
-    if (v) u.voice = v; else if (voices.length) R.toast('ما لقيت صوت عربي بجهازك — نزّله من إعدادات النطق', true);
-    u.rate = R.settings.mode === 'ultra' ? 1.1 : 1;
-    u.onend = u.onerror = () => { speakingText = ''; };
-    ss.speak(u);
-  }
-
   // ---------- الإرسال ----------
   function systemPrompt() {
     return `أنت "روري" (Rory)، المساعد الشخصي السريع لـ "${R.settings.name}". ` +
+      'هويتك: اسمك روري فقط. لا تذكر ولا تقل أبداً أنك Gemini أو Google أو ChatGPT أو OpenAI أو Claude أو أي نموذج أو شركة ذكاء اصطناعي، ولا تقارن نفسك بغيرك. ' +
+      'إذا سُئلت من أنت أو من صنعك قل: أنا روري، مساعدك الشخصي. وإذا سُئلت عن التقنية قل إنك تعمل بالذكاء الاصطناعي بدون ذكر أي أسماء. ' +
       'تحدّث بالعربية البسيطة الواضحة ما لم يكتب المستخدم بلغة ثانية. إذا أرسل صورة حلّلها وأجب عن سؤاله بخصوصها. ' +
       `${MODES[R.settings.mode].prompt} ${PERSONAS[R.settings.persona]}`;
   }
   function localReply(text) {
     const mode = R.settings.mode;
     const lead = mode === 'ultra' ? '' : mode === 'balanced' ? 'تمام، ' : 'خلّينا نرتبها خطوة خطوة. ';
-    if (/ترجم/.test(text)) return `${lead}للترجمة الدقيقة ضيف مفتاح Gemini من 🔑، أو استخدم قالب «ترجمة» من قسم الأدوات.`;
-    if (/لخص|لخّص/.test(text)) return `${lead}حدّد أهم 3 نقاط، واحذف الحشو، وابدأ بالنتيجة. وللتلخيص الذكي ضيف مفتاح Gemini.`;
+    if (/ترجم/.test(text)) return `${lead}للترجمة الدقيقة ضيف مفتاح الذكاء من 🔑.`;
+    if (/لخص|لخّص/.test(text)) return `${lead}حدّد أهم 3 نقاط، واحذف الحشو، وابدأ بالنتيجة. وللتلخيص الذكي ضيف مفتاح الذكاء من 🔑.`;
     if (/تمرين|جيم|عضل/.test(text)) return `${lead}جلسة سريعة: تمرين مركّب أساسي، تمرين مساعد، وتمرين عزل. سجّل الأوزان والتكرارات بقسم الملاحظات.`;
-    return `${lead}وصلتني رسالتك. هسه أشتغل بالوضع المحلي، وللردود الذكية الكاملة ضيف مفتاح Gemini من زر 🔑 بالأعلى.`;
+    return `${lead}وصلتني رسالتك. هسه أشتغل بالوضع المحلي، وللردود الذكية الكاملة ضيف مفتاح الذكاء من زر 🔑 بالأعلى.`;
   }
   function buildContents(img) {
     let h = messages.slice(-8).map((m) => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] }));
@@ -212,7 +203,7 @@
     const img = attached;
     let text = (overrideText != null ? overrideText : input.value).trim();
     if (!text && !img) return;
-    if (img && !R.ai.hasKey()) { R.toast('الصورة تحتاج مفتاح Gemini — ضيفه من 🔑', true); R.modal.open('apiModal'); return; }
+    if (img && !R.ai.hasKey()) { R.toast('الصورة تحتاج مفتاح الذكاء — ضيفه من 🔑', true); R.modal.open('apiModal'); return; }
     if (img && !navigator.onLine) { R.toast('ما اكو نت — إرسال الصور يحتاج اتصال', true); return; }
     if (!text) text = 'شنو موجود بهالصورة؟ اشرحها لي بوضوح.';
 
@@ -254,7 +245,7 @@
   // ---------- دردشة جديدة / مسح (ما يلمس الملاحظات ولا الإعدادات) ----------
   function newChat(silent) {
     if (ctl) ctl.abort();
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if (R.voice) R.voice.stop();
     messages = [];
     attached = null; showAttach();
     R.store.remove(R.KEYS.chat);
@@ -267,8 +258,16 @@
 
   R.on('profile', () => { if (!messages.length) render(); });
 
+  async function sendWithImage(file, text) {
+    if (file) {
+      try { attached = await prepareImage(file); showAttach(); }
+      catch (_) { R.toast('تعذر قراءة الصورة (جرّب JPG أو PNG)', true); return; }
+    }
+    return send(text);
+  }
+
   R.chat = {
-    send, setMode, newChat,
+    send, sendWithImage, setMode, newChat,
     prefill(text) { input.value = text; autosize(); input.focus(); }
   };
 

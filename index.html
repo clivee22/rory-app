@@ -32,7 +32,7 @@
     <div class="brand"><span class="logo">⚡</span><h1>روري</h1></div>
     <div class="row">
       <button id="lockNowBtn" class="btn-icon" type="button" aria-label="قفل الآن" hidden>🔒</button>
-      <button id="apiBtn" class="btn-icon" type="button" aria-label="مفتاح Gemini">🔑<i id="apiDot" class="dot"></i></button>
+      <button id="apiBtn" class="btn-icon" type="button" aria-label="مفتاح الذكاء">🔑<i id="apiDot" class="dot"></i></button>
     </div>
   </header>
 
@@ -80,17 +80,11 @@
 
     <!-- ============ 2) الصور ============ -->
     <section id="tab-photos" class="panel" data-panel="photos" hidden>
+      <div class="card info">📷 صوّر وعدّل الألوان من كاميرا وتطبيق الصور بجهازك (أفضل وأسرع). وهنا دز الصورة لروري حتى يحللها أو يكتب لك وصف وأمر جاهز.</div>
       <div class="card">
-        <div class="card-head">
-          <div><h2>مختبر صور روري</h2><p class="muted">التعديل يصير على جهازك مباشرة بدون رفع</p></div>
-          <div class="row">
-            <button id="phCompare" class="btn btn-sm" type="button" hidden>الأصلية</button>
-            <button id="phReset" class="btn btn-sm" type="button" hidden>تصفير</button>
-          </div>
-        </div>
         <div class="dropzone">
           <div id="phEmpty" class="empty"><span class="big">🖼️</span>اختر صورة من الاستوديو أو صوّر بالكاميرا</div>
-          <canvas id="phCanvas" hidden></canvas>
+          <img id="phImg" class="ph-img" alt="" hidden />
         </div>
         <input id="phGallery" type="file" accept="image/*" hidden />
         <input id="phCamera" type="file" accept="image/*" capture="environment" hidden />
@@ -98,17 +92,16 @@
           <button id="phPickGallery" class="btn btn-primary" type="button">من الاستوديو</button>
           <button id="phPickCamera" class="btn" type="button">التقاط صورة</button>
         </div>
+        <div id="phActions" class="stack" hidden style="margin-top:12px">
+          <button class="btn btn-block" type="button" data-ph="analyze">🔍 حلّل الصورة</button>
+          <button class="btn btn-block" type="button" data-ph="describe">✍️ اكتب وصف وأمر لتوليد صورة مشابهة</button>
+          <button class="btn btn-block" type="button" data-ph="tips">💡 اقترح تحسينات للتصوير والألوان</button>
+          <button id="phRemove" class="btn btn-sm btn-danger" type="button">✕ إزالة الصورة</button>
+        </div>
       </div>
 
       <div class="card">
-        <h3>أدوات التحسين الفوري</h3>
-        <div id="phPresets" class="chips" style="margin-bottom:12px"></div>
-        <div id="phSliders" class="stack" style="margin-bottom:12px"></div>
-        <button id="phDownload" class="btn btn-success btn-block" type="button">حفظ الصورة المعدّلة</button>
-      </div>
-
-      <div class="card">
-        <h3>مولّد أوامر الصور والتحليل الذكي</h3>
+        <h3>مولّد أوامر الصور</h3>
         <div id="phModes" class="chips" style="margin-bottom:10px"></div>
         <textarea id="phIdea" class="field" rows="2" placeholder="إضافة لمساتك الخاصة للأمر (اختياري)..." style="margin-bottom:10px"></textarea>
         <div class="row" style="margin-bottom:10px">
@@ -117,33 +110,16 @@
         </div>
         <div class="card-head" style="margin-bottom:6px"><span class="muted">الأمر الجاهز:</span><button id="phCopy" class="btn btn-sm btn-primary" type="button">نسخ الأمر</button></div>
         <p id="phPrompt" class="prompt-box" style="margin-bottom:10px"></p>
-        <button id="phAnalyze" class="btn btn-primary btn-block" type="button">تحليل الصورة وتطوير الوصف عبر Gemini</button>
-        <div id="phAiWrap" hidden style="margin-top:10px">
-          <div class="card-head" style="margin-bottom:6px"><span class="muted">تحليل روري:</span><button id="phAiCopy" class="btn btn-sm" type="button">نسخ</button></div>
-          <div id="phAiOut" class="ai-box"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 3) الأدوات ============ -->
-    <section id="tab-tools" class="panel" data-panel="tools" hidden>
-      <div class="card">
-        <div class="card-head"><div><h2>قوالب أوامر سريعة</h2><p class="muted">اضغط على قالب لتحميله بالورشة تحت</p></div></div>
-        <div id="toolList" class="stack"></div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h3 style="margin:0">ورشة النص</h3><button id="toolCopy" class="btn btn-sm" type="button">نسخ النص</button></div>
-        <textarea id="toolText" class="field" rows="5" placeholder="اكتب أو عدّل النص هنا، أو أرسله مباشرة لدردشة روري..." style="margin-bottom:10px"></textarea>
-        <button id="toolSend" class="btn btn-primary btn-block" type="button">إرسال إلى دردشة روري</button>
+        <button id="phImprove" class="btn btn-block" type="button">✨ خلّي روري يطوّر الأمر</button>
       </div>
     </section>
 
     <!-- ============ 4) الألعاب ============ -->
     <section id="tab-games" class="panel" data-panel="games" hidden>
-      <div class="chips" id="gameChips" style="margin-bottom:12px">
+      <div class="chips fit" id="gameChips" style="margin-bottom:12px">
         <button type="button" class="chip active" data-game="xo">❌⭕ XO</button>
-        <button type="button" class="chip" data-game="rps">✊ حجر ورقة مقص</button>
-        <button type="button" class="chip" data-game="chaos">🎲 تحدي عشوائي</button>
+        <button type="button" class="chip" data-game="rps">✊ حجر ورقة</button>
+        <button type="button" class="chip" data-game="chaos">🎲 تحدي</button>
       </div>
 
       <div id="game-xo" class="card">
@@ -251,9 +227,24 @@
       </div>
 
       <div class="card">
-        <h3>مفتاح Gemini</h3>
-        <p class="muted" style="margin-bottom:10px">المفتاح وكل بياناتك محفوظة على جهازك فقط. بدون مفتاح يشتغل التطبيق بالوضع المحلي.</p>
+        <h3>🔑 مفتاح الذكاء (API)</h3>
+        <div class="stack" style="margin-bottom:10px">
+          <p class="muted"><b style="color:#f87171">بدون مفتاح:</b> ردود محلية جاهزة بسيطة، ما تفهم أسئلتك ولا تشوف الصور.</p>
+          <p class="muted"><b style="color:#34d399">مع المفتاح:</b> روري يفهم أي سؤال ويرد بذكاء، يلخّص ويترجم، يحلل الصور اللي تدزها، ويتذكر سياق المحادثة.</p>
+          <p class="muted">المفتاح مجاني من Google AI Studio، وينحفظ على جهازك فقط.</p>
+        </div>
         <button id="meApi" class="btn btn-block" type="button">🔑 إدارة المفتاح</button>
+      </div>
+
+      <div class="card" id="voiceCard">
+        <h3>🔊 صوت «استماع»</h3>
+        <p id="voiceHint" class="muted" style="margin-bottom:10px"></p>
+        <div class="stack">
+          <select id="voiceSel" class="field" aria-label="صوت الاستماع"></select>
+          <div class="slider"><div class="slider-top"><span>السرعة</span><b id="voiceRateV">1.0</b></div><input id="voiceRate" type="range" min="0.7" max="1.4" step="0.05" value="1" aria-label="سرعة الصوت" /></div>
+          <div class="slider"><div class="slider-top"><span>درجة الصوت</span><b id="voicePitchV">1.0</b></div><input id="voicePitch" type="range" min="0.8" max="1.3" step="0.05" value="1" aria-label="درجة الصوت" /></div>
+          <button id="voiceTest" class="btn btn-block" type="button">▶ جرّب الصوت</button>
+        </div>
       </div>
 
       <div class="card">
@@ -277,7 +268,6 @@
   <nav class="tabbar" aria-label="التنقل">
     <button type="button" class="tab-btn active" data-tab="chat"><span class="ico">💬</span><span>روري</span></button>
     <button type="button" class="tab-btn" data-tab="photos"><span class="ico">🖼️</span><span>الصور</span></button>
-    <button type="button" class="tab-btn" data-tab="tools"><span class="ico">🧰</span><span>الأدوات</span></button>
     <button type="button" class="tab-btn" data-tab="games"><span class="ico">🎮</span><span>الألعاب</span></button>
     <button type="button" class="tab-btn" data-tab="notes"><span class="ico">📝</span><span>ملاحظات</span></button>
     <button type="button" class="tab-btn" data-tab="me"><span class="ico">👤</span><span>حسابي</span></button>
@@ -286,8 +276,8 @@
   <!-- نافذة مفتاح API -->
   <div id="apiModal" class="modal" hidden>
     <div class="modal-card stack">
-      <div class="card-head" style="margin:0"><h2>مفتاح Gemini API</h2><button class="btn btn-sm" type="button" data-close>✕</button></div>
-      <p class="muted">يُحفظ مفتاحك على جهازك فقط (localStorage) لتفعيل الردود الحية وتحليل الصور.</p>
+      <div class="card-head" style="margin:0"><h2>مفتاح الذكاء (API)</h2><button class="btn btn-sm" type="button" data-close>✕</button></div>
+      <p class="muted"><b>فايدته:</b> ردود ذكية حقيقية وفهم الصور. بدونه تشتغل الردود المحلية البسيطة بس.<br>تحصل عليه مجاناً من موقع <span dir="ltr">aistudio.google.com</span>، وينحفظ على جهازك فقط.</p>
       <input id="apiKeyInput" class="field" type="password" dir="ltr" autocomplete="off" placeholder="AIzaSy..." />
       <div class="grid2">
         <button id="apiSave" class="btn btn-primary" type="button">حفظ المفتاح</button>
@@ -322,7 +312,7 @@
   <script src="lock.js" defer></script>
   <script src="chat.js" defer></script>
   <script src="photos.js" defer></script>
-  <script src="tools.js" defer></script>
+  <script src="voice.js" defer></script>
   <script src="games.js" defer></script>
   <script src="notes.js" defer></script>
   <script src="settings.js" defer></script>
