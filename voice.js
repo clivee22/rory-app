@@ -28,6 +28,21 @@
     ss.speak(u);
   }
 
+  // نطق بلغة ثانية (للتعلّم): نبحث عن صوت جهازك لهذي اللغة
+  function speakIn(text, lang) {
+    if (!ss || !window.SpeechSynthesisUtterance) { R.toast('القراءة الصوتية غير مدعومة بهالمتصفح', true); return false; }
+    ss.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang; u.rate = 0.9;
+    const base = lang.split('-')[0].toLowerCase();
+    const vs = ss.getVoices().filter((x) => x.lang.toLowerCase().startsWith(base));
+    const v = vs.find((x) => x.lang.toLowerCase() === lang.toLowerCase()) || vs[0];
+    if (v) { try { u.voice = v; u.lang = v.lang; } catch (_) {} }
+    else if (ss.getVoices().length) { R.toast('جهازك ما بي صوت لهذه اللغة — نزّله من إعدادات تحويل النص إلى كلام', true); return false; }
+    ss.speak(u);
+    return true;
+  }
+
   function fill() {
     const vs = arabicVoices(), c = cfg();
     sel.innerHTML = '<option value="">تلقائي (أول صوت عربي)</option>' +
@@ -54,5 +69,5 @@
   if (ss) { if (ss.addEventListener) ss.addEventListener('voiceschanged', fill); }
   fill();
 
-  R.voice = { speak, stop };
+  R.voice = { speak, speakIn, stop };
 })();
