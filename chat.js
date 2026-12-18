@@ -22,6 +22,8 @@
   let messages = loadHistory();
   let attached = null;      // { mime, data(base64), thumb }
   let sending = false;
+  let tutor = R.store.getJSON(R.KEYS.tutor, null);   // { name, level } أثناء وضع تعلّم لغة
+  const tutorTag = $('#tutorTag'), tutorText = $('#tutorText');
   let ctl = null;
 
   // ---------- التخزين ----------
@@ -174,8 +176,23 @@
       'هويتك: اسمك روري فقط. لا تذكر ولا تقل أبداً أنك Gemini أو Google أو ChatGPT أو OpenAI أو Claude أو أي نموذج أو شركة ذكاء اصطناعي، ولا تقارن نفسك بغيرك. ' +
       'إذا سُئلت من أنت أو من صنعك قل: أنا روري، مساعدك الشخصي. وإذا سُئلت عن التقنية قل إنك تعمل بالذكاء الاصطناعي بدون ذكر أي أسماء. ' +
       'تحدّث بالعربية البسيطة الواضحة ما لم يكتب المستخدم بلغة ثانية. إذا أرسل صورة حلّلها وأجب عن سؤاله بخصوصها. ' +
-      `${MODES[R.settings.mode].prompt} ${PERSONAS[R.settings.persona]}`;
+      `${MODES[R.settings.mode].prompt} ${PERSONAS[R.settings.persona]}` + tutorPrompt();
   }
+  function tutorPrompt() {
+    if (!tutor) return '';
+    return ` وضع تعليم اللغة: أنت الآن معلّم لغة «${tutor.name}» بمستوى ${tutor.level}. تحدّث مع المستخدم بهذه اللغة بجمل قصيرة تناسب مستواه، ثم اكتب ترجمة عربية مختصرة تحتها. ` +
+      'إذا أخطأ المستخدم صحّح خطأه بلطف مع تفسير قصير بالعربية واكتب الجملة الصحيحة. أنهِ كل رد بسؤال أو تمرين صغير بنفس اللغة. لا تغيّر اللغة إلا إذا طلب ذلك.';
+  }
+  function renderTutor() {
+    tutorTag.hidden = !tutor;
+    if (tutor) tutorText.textContent = `🎓 تدرّب: ${tutor.name} · ${tutor.level}`;
+  }
+  function setTutor(t) {
+    tutor = t || null;
+    if (tutor) R.store.setJSON(R.KEYS.tutor, tutor); else R.store.remove(R.KEYS.tutor);
+    renderTutor();
+  }
+  $('#tutorStop').addEventListener('click', () => { setTutor(null); R.toast('انتهى وضع التدريب'); });
   function localReply(text) {
     const mode = R.settings.mode;
     const lead = mode === 'ultra' ? '' : mode === 'balanced' ? 'تمام، ' : 'خلّينا نرتبها خطوة خطوة. ';
@@ -267,10 +284,11 @@
   }
 
   R.chat = {
-    send, sendWithImage, setMode, newChat,
+    send, sendWithImage, setMode, newChat, setTutor, get tutor() { return tutor; },
     prefill(text) { input.value = text; autosize(); input.focus(); }
   };
 
   setMode(R.settings.mode);
+  renderTutor();
   render();
 })();

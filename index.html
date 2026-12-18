@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-  <meta name="theme-color" content="#09090b" />
+  <meta name="theme-color" content="#07070d" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13,20 +13,27 @@
   <link rel="apple-touch-icon" href="launchericon-192x192.png" />
   <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin />
   <link rel="stylesheet" href="app.css" />
-  <!-- يقفل الشاشة قبل ما تنرسم الصفحة (حتى ما يبين شي من المحادثة) إذا القفل مفعّل -->
+  <!-- يقفل الشاشة قبل ما تنرسم الصفحة، ويحدد إذا الزجاج مفعّل (بدون وميض) -->
   <script>
     try {
       var p = JSON.parse(localStorage.getItem('rory_pin_v2') || 'null');
-      if (p && (p.auto !== false || localStorage.getItem('rory_locked_v2') === '1')) {
-        document.documentElement.classList.add('is-locked');
-      }
+      if (p && (p.auto !== false || localStorage.getItem('rory_locked_v2') === '1')) document.documentElement.classList.add('is-locked');
+      if (localStorage.getItem('rory_glass') === 'off') document.documentElement.classList.add('no-glass');
     } catch (e) {}
   </script>
 </head>
 <body>
 
   <div id="toast" class="toast" role="status"></div>
-  <div id="offlineBanner" class="banner" hidden>📴 أنت بدون نت — الدردشة الحية متوقفة، بس الألعاب والملاحظات والأدوات شغالة</div>
+  <div id="offlineBanner" class="banner" hidden>📴 أنت بدون نت — الدردشة الحية متوقفة، بس الألعاب والملاحظات وحزم اللغات المحمّلة شغالة</div>
+
+  <div id="splash" hidden>
+    <div class="orb">⚡</div>
+    <div class="splash-title">Welcome to Rory</div>
+    <div class="splash-sub">مساعدك الشخصي السريع</div>
+    <div class="splash-bar"><i></i></div>
+    <button id="splashEnter" class="btn btn-primary" type="button">🔊 دخول</button>
+  </div>
 
   <header class="app-header">
     <div class="brand"><span class="logo">⚡</span><h1>روري</h1></div>
@@ -48,6 +55,8 @@
         </div>
         <button id="newChatBtn" class="btn btn-sm" type="button">✏️ جديدة</button>
       </div>
+
+      <div id="tutorTag" class="tutor-tag" hidden><span id="tutorText"></span><button id="tutorStop" class="btn btn-sm" type="button">✕ إنهاء</button></div>
 
       <div id="chatList" class="chat-list"></div>
 
@@ -114,32 +123,30 @@
       </div>
     </section>
 
-    <!-- ============ 4) الألعاب ============ -->
+    <!-- ============ 3) الألعاب (ضد روري، بدون نت) ============ -->
     <section id="tab-games" class="panel" data-panel="games" hidden>
-      <div class="chips fit" id="gameChips" style="margin-bottom:12px">
+      <div class="chips fit" id="gameChips" style="margin-bottom:6px">
         <button type="button" class="chip active" data-game="xo">❌⭕ XO</button>
         <button type="button" class="chip" data-game="rps">✊ حجر ورقة</button>
+        <button type="button" class="chip" data-game="num">🔢 رقم سري</button>
+      </div>
+      <div class="chips fit" style="margin-bottom:12px">
+        <button type="button" class="chip" data-game="mem">🧠 ذاكرة</button>
+        <button type="button" class="chip" data-game="math">➕ حساب</button>
         <button type="button" class="chip" data-game="chaos">🎲 تحدي</button>
       </div>
 
-      <div id="game-xo" class="card">
-        <div class="grid2">
-          <select id="xoMode" class="field" aria-label="نمط اللعب">
-            <option value="ai">ضد روري</option>
-            <option value="two">لاعبين على نفس الموبايل</option>
-          </select>
-          <select id="xoLevel" class="field" aria-label="مستوى الصعوبة">
-            <option value="easy">سهل</option>
-            <option value="medium">متوسط</option>
-            <option value="hard" selected>صعب (مستحيل)</option>
-          </select>
-        </div>
+      <div id="game-xo" class="card game-card">
+        <select id="xoLevel" class="field" aria-label="مستوى الصعوبة">
+          <option value="medium">متوسط</option>
+          <option value="hard" selected>مستحيل (ما ينهزم)</option>
+        </select>
         <div id="xoStatus" class="game-status"></div>
         <div id="xoBoard" class="xo-grid"></div>
         <div class="score">
-          <div><span id="xoLblX">أنت (X)</span><b id="scX">0</b></div>
+          <div><span>أنت (X)</span><b id="scX">0</b></div>
           <div><span>تعادل</span><b id="scD">0</b></div>
-          <div><span id="xoLblO">روري (O)</span><b id="scO">0</b></div>
+          <div><span>روري (O)</span><b id="scO">0</b></div>
         </div>
         <div class="grid2">
           <button id="xoReset" class="btn btn-primary" type="button">جولة جديدة</button>
@@ -147,8 +154,9 @@
         </div>
       </div>
 
-      <div id="game-rps" class="card" hidden>
-        <h3>حجر ورقة مقص ضد روري</h3>
+      <div id="game-rps" class="card game-card" hidden>
+        <h3>حجر ورقة مقص — روري يتوقع حركتك</h3>
+        <p class="muted">روري يحلل نمط لعبك ويحاول يتوقع حركتك الجاية. جرّب تكسر النمط!</p>
         <div id="rpsStatus" class="game-status">اختر حركتك</div>
         <div class="rps">
           <button type="button" data-rps="rock" aria-label="حجر">✊</button>
@@ -160,9 +168,41 @@
           <div><span>تعادل</span><b id="rpsDraw">0</b></div>
           <div><span>روري</span><b id="rpsAi">0</b></div>
         </div>
+        <p id="rpsStat" class="muted" style="text-align:center"></p>
+        <button id="rpsReset" class="btn btn-sm btn-block" type="button" style="margin-top:8px">تصفير</button>
       </div>
 
-      <div id="game-chaos" class="card" hidden>
+      <div id="game-num" class="card game-card" hidden>
+        <h3>تخمين الرقم السري</h3>
+        <div class="seg" id="numMode" style="margin-bottom:8px"><button type="button" data-m="range" class="active">رقم من 1 إلى 100</button><button type="button" data-m="code">رمز من 4 أرقام</button></div>
+        <p id="numHelp" class="muted" style="margin-bottom:8px"></p>
+        <div class="row"><input id="numInput" class="field" inputmode="numeric" autocomplete="off" placeholder="تخمينك" /><button id="numGo" class="btn btn-primary" type="button">خمّن</button></div>
+        <div class="row" style="margin-top:8px"><button id="numHint" class="btn btn-sm" type="button">💡 تلميح</button><button id="numNew" class="btn btn-sm" type="button">لعبة جديدة</button><span id="numLeft" class="muted" style="margin-inline-start:auto"></span></div>
+        <div id="numLog" class="glog"></div>
+        <p id="numStat" class="muted" style="text-align:center"></p>
+      </div>
+
+      <div id="game-mem" class="card game-card" hidden>
+        <h3>الذاكرة — أنت ضد روري</h3>
+        <div class="row" style="margin-bottom:8px"><select id="memLevel" class="field"><option value="medium">متوسط (روري ينسى أحياناً)</option><option value="hard">مستحيل (روري ما ينسى)</option></select><button id="memNew" class="btn btn-primary" type="button">جديدة</button></div>
+        <div class="score"><div><span>أنت</span><b id="memMe">0</b></div><div><span>روري</span><b id="memAi">0</b></div></div>
+        <div id="memStatus" class="game-status"></div>
+        <div id="memBoard" class="mem-grid"></div>
+        <p id="memStat" class="muted" style="text-align:center"></p>
+      </div>
+
+      <div id="game-math" class="card game-card" hidden>
+        <h3>تحدي الحساب ضد الوقت وروري</h3>
+        <p class="muted">60 ثانية: حل أكبر عدد من العمليات. الصعوبة تزيد كل ما تصيب. روري يلعب وياك!</p>
+        <div class="score"><div><span>أنت</span><b id="mathMe">0</b></div><div><span>الوقت</span><b id="mathT">60</b></div><div><span>روري</span><b id="mathAi">0</b></div></div>
+        <div class="timebar"><i id="mathBar"></i></div>
+        <div id="mathQ" class="math-q">؟</div>
+        <div class="row"><input id="mathIn" class="field" inputmode="numeric" autocomplete="off" placeholder="الجواب" disabled /><button id="mathGo" class="btn btn-primary" type="button" disabled>تأكيد</button></div>
+        <button id="mathStart" class="btn btn-success btn-block" type="button" style="margin-top:8px">▶ ابدأ</button>
+        <p id="mathStat" class="muted" style="text-align:center;margin-top:8px"></p>
+      </div>
+
+      <div id="game-chaos" class="card game-card" hidden>
         <h3>🎲 تحدي عشوائي</h3>
         <p id="chaosOut" class="challenge">اضغط الزر حتى يطلع لك تحدي أو تمرين تركيز سريع.</p>
         <button id="chaosBtn" class="btn btn-primary btn-block" type="button">أعطني تحدي</button>
@@ -183,6 +223,35 @@
       </div>
       <input id="noteSearch" class="field" type="search" placeholder="🔍 ابحث بملاحظاتك..." style="margin-bottom:12px" />
       <div id="noteList"></div>
+    </section>
+
+    <!-- ============ 5) اللغات ============ -->
+    <section id="tab-lang" class="panel" data-panel="lang" hidden>
+      <div id="langHome">
+        <div class="card info">🎓 <b>تعلّم اللغات:</b> نزّل حزمة لغة وادرس جمل ومفردات وقواعد وتدرّب حتى بدون نت. وللمحادثة الحية مع روري تدرّب بأكثر من 60 لغة.</div>
+        <div class="card">
+          <h3>📦 الحزم الأوفلاين</h3>
+          <p class="muted" style="margin-bottom:6px">بعد التنزيل تنحفظ على جهازك وتفتح بدون نت. تقدر تحذفها بأي وقت.</p>
+          <div id="packList"></div>
+        </div>
+        <div class="card">
+          <h3>💬 تدرّب مع روري (<span id="langCount">60+</span> لغة)</h3>
+          <div class="stack">
+            <input id="langFilter" class="field" type="search" placeholder="🔍 ابحث عن لغة..." />
+            <select id="tutorLang" class="field" aria-label="اللغة"></select>
+            <select id="tutorLevel" class="field" aria-label="المستوى">
+              <option value="مبتدئ">مبتدئ</option><option value="متوسط">متوسط</option><option value="متقدم">متقدم</option>
+            </select>
+            <button id="tutorStart" class="btn btn-primary btn-block" type="button">ابدأ التدريب بالمحادثة</button>
+            <p class="muted">روري يتكلم وياك باللغة، يصحح أخطاءك ويشرح بالعربي. يحتاج نت ومفتاح الذكاء. جودة الدعم قوية باللغات الرئيسية وأضعف باللغات النادرة.</p>
+          </div>
+        </div>
+      </div>
+      <div id="langPack" hidden>
+        <div class="card-head"><button id="packBack" class="btn btn-sm" type="button">→ رجوع</button><h2 id="packTitle"></h2></div>
+        <div class="seg" id="packTabs"><button type="button" data-v="phrases" class="active">جمل</button><button type="button" data-v="vocab">مفردات</button><button type="button" data-v="grammar">قواعد</button><button type="button" data-v="quiz">اختبار</button></div>
+        <div id="packBody" class="card" style="margin-top:10px"></div>
+      </div>
     </section>
 
     <!-- ============ 6) حسابي ============ -->
@@ -212,8 +281,16 @@
       </div>
 
       <div class="card">
+        <h3>🎨 المظهر</h3>
+        <div class="stack">
+          <label class="check"><input id="setGlass" type="checkbox" /> التأثير الزجاجي (أوقفه إذا موبايلك يتأخر)</label>
+          <label class="check"><input id="setSplash" type="checkbox" /> شاشة الترحيب عند الفتح</label>
+        </div>
+      </div>
+
+      <div class="card">
         <div class="card-head"><h2>🔒 الخصوصية وقفل التطبيق</h2><span id="pinState" class="pill-ok" hidden>مفعّل</span></div>
-        <p class="muted" style="margin-bottom:10px">اقفل التطبيق برمز PIN حتى لو أحد مسك موبايلك ما يشوف محادثاتك. هذا قفل شاشة للخصوصية العادية وليس تشفيراً للبيانات.</p>
+        <p class="muted" style="margin-bottom:10px">اقفل التطبيق برمز PIN، وتقدر تضيف البصمة أو الوجه للفتح السريع. هذا قفل شاشة للخصوصية وليس تشفيراً للبيانات.</p>
         <div class="stack">
           <input id="pinOld" class="field" type="password" inputmode="numeric" autocomplete="off" placeholder="الرمز الحالي" hidden />
           <input id="pinNew" class="field" type="password" inputmode="numeric" autocomplete="off" placeholder="رمز جديد (4 أرقام أو أكثر)" />
@@ -222,6 +299,13 @@
           <div class="grid2">
             <button id="pinLockNow" class="btn" type="button" hidden>🔒 قفل الآن</button>
             <button id="pinRemove" class="btn btn-danger" type="button" hidden>إزالة الرمز</button>
+          </div>
+          <div id="bioBox" hidden>
+            <p class="muted" id="bioHelp" style="margin-bottom:8px"></p>
+            <div class="grid2">
+              <button id="bioEnable" class="btn" type="button">👆 تفعيل البصمة / الوجه</button>
+              <button id="bioDisable" class="btn btn-danger" type="button" hidden>إيقاف البصمة</button>
+            </div>
           </div>
         </div>
       </div>
@@ -249,7 +333,7 @@
 
       <div class="card">
         <h3>الدردشات</h3>
-        <p class="muted" style="margin-bottom:10px">يمسح المحادثات بس. الملاحظات والألعاب والإعدادات والمفتاح تبقى سليمة.</p>
+        <p class="muted" style="margin-bottom:10px">يمسح المحادثات بس. الملاحظات والألعاب وحزم اللغات والإعدادات والمفتاح تبقى سليمة.</p>
         <button id="meClearChat" class="btn btn-danger btn-block" type="button">مسح الدردشات</button>
       </div>
 
@@ -261,6 +345,8 @@
           <button id="installHelp" class="btn" type="button">خطوات التثبيت</button>
         </div>
       </div>
+
+      <p class="muted" style="text-align:center;padding:6px 0 12px"><span id="appVersion">الإصدار 2.0.0</span></p>
     </section>
 
   </main>
@@ -270,6 +356,7 @@
     <button type="button" class="tab-btn" data-tab="photos"><span class="ico">🖼️</span><span>الصور</span></button>
     <button type="button" class="tab-btn" data-tab="games"><span class="ico">🎮</span><span>الألعاب</span></button>
     <button type="button" class="tab-btn" data-tab="notes"><span class="ico">📝</span><span>ملاحظات</span></button>
+    <button type="button" class="tab-btn" data-tab="lang"><span class="ico">🎓</span><span>لغات</span></button>
     <button type="button" class="tab-btn" data-tab="me"><span class="ico">👤</span><span>حسابي</span></button>
   </nav>
 
@@ -296,26 +383,56 @@
     </div>
   </div>
 
+  <!-- بوابة الأدمن + لوحة التشخيص (مخفية) -->
+  <div id="adminGate" class="modal" hidden>
+    <div class="modal-card stack">
+      <div class="card-head" style="margin:0"><h2>🛠 وضع المطوّر</h2><button class="btn btn-sm" type="button" data-close>✕</button></div>
+      <p id="adminGateMsg" class="muted"></p>
+      <input id="adminCode" class="field" type="password" autocomplete="off" placeholder="الرمز السري" />
+      <input id="adminCode2" class="field" type="password" autocomplete="off" placeholder="أعد كتابة الرمز" hidden />
+      <button id="adminGo" class="btn btn-primary btn-block" type="button">دخول</button>
+    </div>
+  </div>
+  <div id="adminPanel" class="modal" hidden>
+    <div class="modal-card">
+      <div class="card-head"><h2>🛠 تشخيص روري</h2><button class="btn btn-sm" type="button" data-close>✕</button></div>
+      <div id="adminBody" class="diag"></div>
+      <div class="grid2" style="margin-top:12px">
+        <button id="adminCopy" class="btn" type="button">📋 نسخ التقرير</button>
+        <button id="adminRefresh" class="btn" type="button">🔄 تحديث</button>
+        <button id="adminClearErr" class="btn" type="button">🧹 مسح سجل الأخطاء</button>
+        <button id="adminPersist" class="btn" type="button">💾 طلب تخزين دائم</button>
+      </div>
+      <button id="adminResetCache" class="btn btn-danger btn-block" type="button" style="margin-top:8px">إعادة بناء الكاش وتحديث التطبيق</button>
+    </div>
+  </div>
+
   <!-- شاشة القفل -->
   <div id="lockScreen" role="dialog" aria-label="التطبيق مقفول">
-    <div class="card lock-card stack">
+    <div class="lock-card stack">
       <h2>🔒 روري مقفول</h2>
       <p class="muted">أدخل رمز PIN لفتح التطبيق</p>
+      <button id="bioUnlockBtn" class="btn btn-success btn-block" type="button" hidden>👆 فتح بالبصمة / الوجه</button>
       <input id="unlockInput" class="field" type="password" inputmode="numeric" autocomplete="off" placeholder="رمز PIN" style="text-align:center" />
       <button id="unlockBtn" class="btn btn-primary btn-block" type="button">فتح</button>
       <p id="unlockMsg" class="muted" style="color:var(--red)"></p>
     </div>
   </div>
 
+  <script src="files.js" defer></script>
   <script src="core.js" defer></script>
   <script src="ai.js" defer></script>
   <script src="lock.js" defer></script>
+  <script src="voice.js" defer></script>
   <script src="chat.js" defer></script>
   <script src="photos.js" defer></script>
-  <script src="voice.js" defer></script>
   <script src="games.js" defer></script>
+  <script src="games-more.js" defer></script>
   <script src="notes.js" defer></script>
+  <script src="lang.js" defer></script>
   <script src="settings.js" defer></script>
+  <script src="splash.js" defer></script>
+  <script src="admin.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

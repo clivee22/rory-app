@@ -22,6 +22,12 @@
   });
   R.on('mode', (m) => { modeEl.value = m; });
 
+  // المظهر
+  const setGlass = $('#setGlass'), setSplash = $('#setSplash');
+  setGlass.checked = R.settings.glass; setSplash.checked = R.settings.splash;
+  setGlass.addEventListener('change', () => { R.settings.glass = setGlass.checked; R.toast(setGlass.checked ? 'التأثير الزجاجي شغّال' : 'انوقف التأثير الزجاجي'); });
+  setSplash.addEventListener('change', () => { R.settings.splash = setSplash.checked; });
+
   // مفتاح API
   const openApi = () => { keyEl.value = R.store.get(R.KEYS.apiKey, '') || ''; R.modal.open('apiModal'); };
   $('#apiBtn').addEventListener('click', openApi);

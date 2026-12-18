@@ -3,7 +3,7 @@
   'use strict';
   const R = window.Rory, $ = R.$;
   const banner = $('#offlineBanner');
-  const sync = () => { banner.hidden = navigator.onLine; };
+  const sync = () => { banner.hidden = navigator.onLine; document.documentElement.classList.toggle('is-offline', !navigator.onLine); };
   window.addEventListener('online', () => { sync(); R.toast('رجع النت'); });
   window.addEventListener('offline', sync);
   sync();
